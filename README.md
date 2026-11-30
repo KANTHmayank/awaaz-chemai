@@ -15,6 +15,64 @@ Small Indian chemical distributors and water-treatment suppliers routinely juggl
 
 ---
 
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Client["Frontend (Browser — Stitch UI + Vanilla JS)"]
+        direction LR
+        Mic["Mic / Spacebar / Text<br/>(MediaRecorder or Web Speech API)"]
+        UI["Live Invoice & Sticker Flipper<br/>(Tap-to-Edit, Row Delete, History Drawer)"]
+        AudioOut["Indian Hindi Voice Output<br/>(/api/tts -> speechSynthesis fallback)"]
+    end
+
+    subgraph Docker["Single Zero-Key Docker Container (FastAPI :8000)"]
+        API["FastAPI REST API<br/>(/voice/audio, /voice/process, /recalculate, /export, /invoices, /tts)"]
+
+        subgraph NLU["Dual-Mode NLU Layer (Strategy Pattern)"]
+            Factory{"GEMINI_API_KEY<br/>Configured?"}
+            Gemini["GeminiOrderParser<br/>(Multimodal Audio & Text JSON)"]
+            Local["LocalHinglishParser<br/>(Hindi Numbers + RapidFuzz + Weight/Pack Guard)"]
+        end
+
+        subgraph Core["Deterministic Core (Zero LLM Math)"]
+            Billing["BillingEngine<br/>(Decimal Math: CGST/SGST vs IGST)"]
+            Stickers["StickerEngine<br/>(Per-Box/Drum Labels & Barcodes)"]
+        end
+
+        subgraph Services["Exports, TTS & Persistence"]
+            PDF["ReportLab PDF Engine<br/>(A4 GST Invoice + 2-Col Barcode Stickers)"]
+            TTS["edge-tts (Zero-Key)<br/>(hi-IN-SwaraNeural Audio)"]
+            DB[("SQLite History DB<br/>(data/invoices.db)")]
+            Master[("Master Data JSON<br/>(Catalogue + Parties)")]
+        end
+    end
+
+    Mic -->|"Audio Blob / Hinglish Text"| API
+    API --> Factory
+    Factory -->|"Yes"| Gemini
+    Factory -->|"No / API Fallback"| Local
+    Gemini -.->|"Timeout / Error Fallback"| Local
+    Master -.-> NLU
+
+    Gemini --> Billing
+    Local --> Billing
+    Billing --> Stickers
+
+    Stickers -->|"Structured Draft + Replies"| API
+    API -->|"JSON State"| UI
+    API -->|"Devanagari Hindi Text"| TTS
+    TTS -->|"MP3 Stream"| AudioOut
+
+    UI -->|"Export PDF / Save / Filter"| API
+    API --> PDF
+    PDF -->|"Auto-Save on Export"| DB
+    API <-->|"Search / Reload / Next ID"| DB
+    PDF -->|"A4 PDF Downloads"| UI
+```
+
+---
+
 ## Key Features
 
 - **Dual-Mode NLP Engine (Gemini Multimodal + Zero-Key Local Hinglish Fallback):**
