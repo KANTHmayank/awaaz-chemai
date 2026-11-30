@@ -1,5 +1,7 @@
 # Awaaz ChemAI
 
+Live App : https://awaaz-chemai.vercel.app/
+
 > **Aapki Awaaz, Hamara Kaam** — Voice-first Hinglish GST billing & chemical box/drum dispatch stickers for Indian B2B water-treatment chemical SMBs.
 > Built for the **Scaler x Wispr Flow "Build for Bharat" Hackathon** (*Theme: Livelihoods and Small Business*).
 
