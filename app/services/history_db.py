@@ -45,6 +45,8 @@ def resolve_db_path(db_path: Path | str | None = None) -> Path:
     env_override = (os.getenv("DB_PATH") or "").strip()
     if env_override:
         return Path(env_override)
+    if os.getenv("VERCEL"):
+        return Path("/tmp") / "invoices.db"
     return BASE_DIR / "data" / "invoices.db"
 
 
