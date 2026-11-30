@@ -1,0 +1,605 @@
+/* Awaaz ChemAI — Reactive Micro-Interactions & Custom UI Polish */
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    overscroll-behavior: none;
+  }
+
+  main > :first-child {
+    margin-top: 0 !important;
+  }
+
+  main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+/* Concentric emerald mic ripple rings (active while listening) */
+.mic-ripple-ring {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.92);
+  transition: opacity 0.2s ease;
+}
+
+#mic-trigger.is-listening .mic-ripple-ring-1 {
+  opacity: 1;
+  animation: micRipple 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+#mic-trigger.is-listening .mic-ripple-ring-2 {
+  opacity: 1;
+  animation: micRipple 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.55s infinite;
+}
+
+#mic-trigger.is-listening #mic-btn {
+  background-color: #006c49;
+  box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.22), 0 12px 24px -6px rgba(0, 108, 73, 0.45);
+}
+
+@keyframes micRipple {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* 5-bar CSS audio equalizer */
+.eq-bar {
+  width: 4px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: #10b981;
+  transition: height 0.2s ease, opacity 0.2s ease;
+  opacity: 0.45;
+}
+
+#voice-equalizer.is-listening .eq-bar {
+  opacity: 1;
+  animation: eqBounce 0.9s ease-in-out infinite;
+}
+
+#voice-equalizer.is-listening .eq-bar:nth-child(1) {
+  animation-delay: 0s;
+  background-color: #10b981;
+}
+
+#voice-equalizer.is-listening .eq-bar:nth-child(2) {
+  animation-delay: 0.15s;
+  background-color: #006c49;
+}
+
+#voice-equalizer.is-listening .eq-bar:nth-child(3) {
+  animation-delay: 0.3s;
+  background-color: #10b981;
+}
+
+#voice-equalizer.is-listening .eq-bar:nth-child(4) {
+  animation-delay: 0.45s;
+  background-color: #006c49;
+}
+
+#voice-equalizer.is-listening .eq-bar:nth-child(5) {
+  animation-delay: 0.6s;
+  background-color: #10b981;
+}
+
+@keyframes eqBounce {
+  0%,
+  100% {
+    height: 6px;
+  }
+  50% {
+    height: 22px;
+  }
+}
+
+/* Fade-slide entrance for new transcript & AI reply */
+.fade-slide-enter {
+  animation: fadeSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Invoice voice-update 1.5s soft emerald flash */
+.cell-flash {
+  animation: cellFlash 1.5s ease-out forwards;
+  border-radius: 0.5rem;
+}
+
+@keyframes cellFlash {
+  0% {
+    background-color: rgba(16, 185, 129, 0.32);
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+  }
+  65% {
+    background-color: rgba(16, 185, 129, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.2);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* Missing-rate amber pulse */
+.cell-missing {
+  animation: missingPulse 1.8s ease-in-out infinite;
+  border-radius: 0.5rem;
+}
+
+@keyframes missingPulse {
+  0%,
+  100% {
+    background-color: rgba(245, 158, 11, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    background-color: rgba(245, 158, 11, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.75);
+  }
+}
+
+/* Sticker slide transitions */
+.sticker-slide-next {
+  animation: stickerSlideNext 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sticker-slide-prev {
+  animation: stickerSlidePrev 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes stickerSlideNext {
+  0% {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes stickerSlidePrev {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Subtle tactile hover lift & press scale */
+.interactive-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px -10px rgba(11, 28, 48, 0.12);
+}
+
+.interactive-btn {
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.interactive-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px -6px rgba(11, 28, 48, 0.18);
+}
+
+.interactive-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Inline tap-to-edit pill styling */
+.editable-cell {
+  cursor: pointer;
+  border-radius: 0.375rem;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.editable-cell:hover {
+  background-color: rgba(229, 238, 255, 0.65);
+  box-shadow: inset 0 0 0 1px rgba(187, 202, 191, 0.7);
+}
+
+/* Toast entrance */
+.toast-enter {
+  animation: fadeSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   Slice 4.4: Branded Launch Splash Intro Animation
+   ========================================================================== */
+.launch-splash {
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(16, 185, 129, 0.14) 0%,
+    rgba(248, 250, 252, 0.94) 55%,
+    rgba(248, 250, 252, 0.985) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 1;
+  transition: opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.launch-splash.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.launch-splash.is-skipping {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.22s;
+}
+
+.splash-logo-badge {
+  animation: splashIconSpinIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+  will-change: transform, opacity;
+}
+
+.splash-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 1.25rem;
+  border: 2px solid rgba(16, 185, 129, 0.38);
+  animation: splashPulseGlow 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.launch-splash.is-exiting .splash-pulse-ring,
+.launch-splash.is-skipping .splash-pulse-ring {
+  opacity: 0;
+  animation: none;
+}
+
+.splash-title {
+  animation: splashTitleRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.splash-tagline {
+  background: linear-gradient(
+    90deg,
+    #3c4a42 0%,
+    #3c4a42 38%,
+    #006c49 50%,
+    #10b981 55%,
+    #3c4a42 66%,
+    #3c4a42 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    splashTaglineReveal 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.38s both,
+    taglineShimmer 1.5s ease-in-out 0.55s 1 both;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.splash-skip-hint {
+  animation: splashTitleRise 0.45s ease 0.65s both;
+  transition: opacity 0.18s ease;
+}
+
+.launch-splash.is-exiting .splash-title,
+.launch-splash.is-exiting .splash-tagline,
+.launch-splash.is-exiting .splash-skip-hint,
+.launch-splash.is-skipping .splash-title,
+.launch-splash.is-skipping .splash-tagline,
+.launch-splash.is-skipping .splash-skip-hint {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.workspace-main {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.46s cubic-bezier(0.16, 1, 0.3, 1), transform 0.46s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body.is-splashing .workspace-main {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+@keyframes splashIconSpinIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.52) rotate(-180deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes splashPulseGlow {
+  0%,
+  100% {
+    transform: scale(0.98);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+@keyframes splashTitleRise {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashTaglineReveal {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes taglineShimmer {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+/* ==========================================================================
+   Slice 4.4: Multi-Stage Processing Stepper, Card Shimmer & Speaking Wave
+   ========================================================================== */
+#mic-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.proc-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  border: 2px solid rgba(16, 185, 129, 0.25);
+  border-top-color: #006c49;
+  animation: procSpin 0.75s linear infinite;
+}
+
+@keyframes procSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.proc-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+
+.proc-wave-bar {
+  width: 3px;
+  height: 5px;
+  border-radius: 9999px;
+  background-color: #10b981;
+  animation: wavePulse 0.9s ease-in-out infinite;
+}
+
+.proc-wave-bar:nth-child(2) {
+  animation-delay: 0.15s;
+  background-color: #006c49;
+}
+
+.proc-wave-bar:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.proc-wave-bar:nth-child(4) {
+  animation-delay: 0.45s;
+  background-color: #006c49;
+}
+
+.proc-step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: rgba(16, 185, 129, 0.24);
+  transition: transform 0.22s ease, background-color 0.22s ease, width 0.22s ease;
+}
+
+.proc-step-dot.is-done {
+  background-color: #10b981;
+}
+
+.proc-step-dot.is-active {
+  width: 18px;
+  background-color: #006c49;
+}
+
+/* Subtle shimmer overlay on Invoice & Stickers cards during processing */
+.card-processing-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-processing-shimmer.is-processing {
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25), 0 10px 26px -12px rgba(0, 108, 73, 0.16);
+}
+
+.card-processing-shimmer.is-processing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  background: linear-gradient(
+    112deg,
+    rgba(255, 255, 255, 0) 20%,
+    rgba(16, 185, 129, 0.08) 44%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(16, 185, 129, 0.08) 56%,
+    rgba(255, 255, 255, 0) 80%
+  );
+  transform: translateX(-100%);
+  animation: cardShimmerSweep 1.35s ease-in-out infinite;
+}
+
+@keyframes cardShimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* AI Reply "Speaking..." animated emerald soundwave badge */
+#ai-reply-banner.is-speaking {
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.34), 0 8px 20px -12px rgba(0, 108, 73, 0.28);
+}
+
+.speaking-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 14px;
+}
+
+.speaking-bar {
+  width: 2.5px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: #006c49;
+  animation: wavePulse 0.8s ease-in-out infinite;
+}
+
+.speaking-bar:nth-child(2) {
+  animation-delay: 0.14s;
+  background-color: #10b981;
+}
+
+.speaking-bar:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+.speaking-bar:nth-child(4) {
+  animation-delay: 0.42s;
+  background-color: #10b981;
+}
+
+@keyframes wavePulse {
+  0%,
+  100% {
+    height: 4px;
+    opacity: 0.65;
+  }
+  50% {
+    height: 14px;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #launch-splash {
+    display: none !important;
+  }
+
+  body.is-splashing .workspace-main,
+  .workspace-main {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .splash-logo-badge,
+  .splash-pulse-ring,
+  .splash-title,
+  .splash-tagline,
+  .splash-skip-hint,
+  .proc-spinner,
+  .proc-wave-bar,
+  .speaking-bar,
+  .card-processing-shimmer.is-processing::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Slice 4.5: Slide-Over Invoice History Drawer
+   ========================================================================== */
+.history-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+
+.history-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.history-drawer {
+  transform: translateX(100%);
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.history-drawer.is-open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .history-backdrop,
+  .history-drawer {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awaaz ChemAI — Voice-First GST Billing &amp; Dispatch Stickers</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23006c49'/%3E%3Cpath d='M12 7h8v2l-2 4.5 4.2 7.5A3 3 0 0 1 19.6 25H12.4a3 3 0 0 1-2.6-4L14 13.5V9h-2V7z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "tertiary-container": "#9ba2bb",
+            "surface-container": "#e5eeff",
+            "secondary-fixed": "#85f8c4",
+            "surface": "#f8f9ff",
+            "on-error-container": "#93000a",
+            "tertiary": "#565e74",
+            "primary": "#006c49",
+            "outline": "#6c7a71",
+            "outline-variant": "#bbcabf",
+            "on-primary-fixed": "#002113",
+            "on-tertiary-fixed-variant": "#3f465c",
+            "primary-container": "#10b981",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#4edea3",
+            "primary-fixed": "#6ffbbe",
+            "on-tertiary-fixed": "#131b2e",
+            "tertiary-fixed-dim": "#bec6e0",
+            "on-primary-container": "#00422b",
+            "inverse-on-surface": "#eaf1ff",
+            "surface-container-low": "#eff4ff",
+            "on-secondary-fixed": "#002114",
+            "on-tertiary-container": "#31394d",
+            "on-tertiary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#f8f9ff",
+            "on-surface": "#0b1c30",
+            "on-background": "#0b1c30",
+            "tertiary-fixed": "#dae2fd",
+            "inverse-primary": "#4edea3",
+            "secondary-container": "#82f5c1",
+            "surface-container-high": "#dce9ff",
+            "background": "#f8f9ff",
+            "surface-dim": "#cbdbf5",
+            "secondary": "#006c4a",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed-variant": "#005236",
+            "on-secondary-fixed-variant": "#005137",
+            "on-surface-variant": "#3c4a42",
+            "inverse-surface": "#213145",
+            "error-container": "#ffdad6",
+            "on-secondary-container": "#00714e",
+            "surface-variant": "#d3e4fe",
+            "surface-container-highest": "#d3e4fe",
+            "surface-tint": "#006c49",
+            "secondary-fixed-dim": "#68dba9",
+            "on-primary": "#ffffff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            margin: "1.5rem",
+            "space-xs": "0.375rem",
+            gutter: "1.5rem",
+            "space-xl": "3.5rem",
+            "space-sm": "0.75rem",
+            "space-lg": "2rem",
+            "margin-desktop": "3rem",
+            "space-md": "1.25rem",
+            "gutter-desktop": "2rem"
+          },
+          fontFamily: {
+            "headline-xl-mobile": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "title-md": ["Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Inter", "sans-serif"],
+            "display-lg-mobile": ["Plus Jakarta Sans", "sans-serif"],
+            "headline-xl": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Inter", "sans-serif"],
+            "display-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Inter", "sans-serif"],
+            "body-lg": ["Inter", "sans-serif"],
+            "body-md": ["Inter", "sans-serif"]
+          },
+          fontSize: {
+            "headline-xl-mobile": ["1.75rem", { lineHeight: "2.25rem", letterSpacing: "-0.02em", fontWeight: "600" }],
+            "headline-lg": ["1.5rem", { lineHeight: "2rem", letterSpacing: "-0.015em", fontWeight: "600" }],
+            "title-md": ["1.125rem", { lineHeight: "1.625rem", letterSpacing: "-0.01em", fontWeight: "500" }],
+            "label-sm": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.04em", fontWeight: "600" }],
+            "display-lg-mobile": ["2rem", { lineHeight: "2.5rem", letterSpacing: "-0.02em", fontWeight: "600" }],
+            "headline-xl": ["2.25rem", { lineHeight: "2.75rem", letterSpacing: "-0.025em", fontWeight: "600" }],
+            "body-sm": ["0.8125rem", { lineHeight: "1.25rem", fontWeight: "400" }],
+            "display-lg": ["3rem", { lineHeight: "3.5rem", letterSpacing: "-0.03em", fontWeight: "600" }],
+            "label-md": ["0.875rem", { lineHeight: "1.25rem", letterSpacing: "0.01em", fontWeight: "500" }],
+            "body-lg": ["1.125rem", { lineHeight: "1.75rem", fontWeight: "400" }],
+            "body-md": ["0.9375rem", { lineHeight: "1.5rem", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/app.js" defer></script>
+</head>
+<body class="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col">
+
+  <!-- Branded Launch Splash Intro Overlay -->
+  <div id="launch-splash" class="launch-splash fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 select-none cursor-pointer" role="dialog" aria-label="Awaaz ChemAI Launch Intro">
+    <div id="splash-brand-unit" class="flex flex-col items-center text-center">
+      <div id="splash-logo-badge" class="splash-logo-badge relative w-20 h-20 rounded-2xl bg-surface-container-lowest border border-primary/20 shadow-lg flex items-center justify-center text-primary mb-5">
+        <span class="splash-pulse-ring" aria-hidden="true"></span>
+        <span class="material-symbols-outlined text-[40px] relative z-10">science</span>
+      </div>
+      <h1 id="splash-title" class="splash-title flex items-baseline justify-center tracking-tight text-3xl sm:text-4xl font-headline-xl">
+        <span class="font-bold text-on-surface">Awaaz</span>
+        <span class="font-bold text-primary ml-1.5">Chem</span>
+        <span class="font-medium text-tertiary ml-0.5">AI</span>
+      </h1>
+      <p id="splash-tagline" class="splash-tagline mt-2.5 font-title-md text-base sm:text-lg font-medium tracking-wide">
+        Aapki Awaaz, Hamara Kaam
+      </p>
+    </div>
+    <span class="splash-skip-hint mt-10 font-label-sm text-[11px] uppercase tracking-widest text-tertiary/75">
+      Click anywhere to continue
+    </span>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md border-b border-outline-variant/70">
+    <div class="h-14 w-full px-margin md:px-margin-desktop flex items-center justify-between gap-3">
+      <a id="header-logo-anchor" class="flex items-center gap-space-sm group text-decoration-none shrink-0" href="/">
+        <div id="header-logo-icon" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]">science</span>
+        </div>
+        <div class="flex items-baseline tracking-tight">
+          <span class="font-title-md text-title-md font-bold text-on-surface">Awaaz</span>
+          <span class="font-title-md text-title-md font-bold text-primary ml-1">Chem</span>
+          <span class="font-title-md text-title-md font-medium text-tertiary ml-0.5">AI</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-space-md">
+        <!-- Dynamic Engine Health Pill -->
+        <div id="engine-status-pill" class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-label-sm font-label-sm transition-colors">
+          <span class="relative flex h-2 w-2">
+            <span id="engine-status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span id="engine-status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+          </span>
+          <span id="engine-status-text">Checking Engine…</span>
+        </div>
+
+        <!-- 4-Demo Sample Cycler -->
+        <button id="try-sample-btn" type="button" class="interactive-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-md text-label-md transition-colors">
+          <span class="material-symbols-outlined text-[16px] text-primary">play_circle</span>
+          <span id="try-sample-label">Try Sample (1/4)</span>
+        </button>
+
+        <!-- History Drawer Trigger -->
+        <button id="history-btn" type="button" title="View saved and exported invoice history" class="interactive-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-sm text-label-sm font-semibold transition-colors">
+          <span class="material-symbols-outlined text-[16px] text-primary">history</span>
+          <span>History (<span id="history-count">0</span>)</span>
+        </button>
+
+        <!-- Subtle Reset Button -->
+        <button id="reset-btn" type="button" title="Clear current draft and start fresh" class="interactive-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-tertiary hover:text-error hover:bg-error-container/30 font-label-sm text-label-sm transition-colors">
+          <span class="material-symbols-outlined text-[16px]">restart_alt</span>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+
+        <div class="hidden sm:flex w-8 h-8 rounded-full bg-primary items-center justify-center shrink-0" title="AquaPure Chemicals • Faridabad (06)">
+          <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-16 right-4 md:right-8 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- Main Workspace -->
+  <main id="main-workspace" class="workspace-main w-full pt-14 bg-background flex-1">
+    <div class="flex flex-col w-full px-margin md:px-margin-desktop py-space-lg max-w-[1440px] mx-auto">
+
+      <!-- SECTION 1: Horizontal Voice Strip (Voice Interaction Hub) -->
+      <section class="interactive-card w-full bg-surface-container-lowest rounded-xl shadow-sm p-6 md:p-8 mb-space-lg border border-outline-variant/40">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-6">
+
+          <!-- Mic Trigger Unit -->
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="relative group cursor-pointer" id="mic-trigger" data-listening="false" title="Click or hold Spacebar to dictate in Hinglish">
+              <div class="mic-ripple-ring mic-ripple-ring-1 absolute -inset-1.5 rounded-full bg-primary-container/25"></div>
+              <div class="mic-ripple-ring mic-ripple-ring-2 absolute -inset-3 rounded-full bg-primary-container/15"></div>
+              <button id="mic-btn" type="button" aria-label="Start or stop Hinglish voice dictation" class="interactive-btn relative w-16 h-16 rounded-full bg-primary-container hover:bg-primary text-on-primary flex items-center justify-center shadow-lg">
+                <span id="mic-icon" class="material-symbols-outlined text-[28px]">mic</span>
+              </button>
+            </div>
+            <div class="flex flex-col">
+              <span id="mic-label" class="font-title-md text-title-md text-on-surface font-semibold">Tap to Speak</span>
+              <span id="mic-sublabel" class="font-body-sm text-body-sm text-tertiary">Hold Spacebar or type Hinglish</span>
+            </div>
+          </div>
+
+          <!-- Real-Time Voice Transcription + Text Fallback Box -->
+          <div class="flex-1 w-full bg-surface-container-low rounded-xl p-4 md:p-5 flex flex-col gap-3">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div class="flex items-start gap-3 w-full max-w-3xl">
+                <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">graphic_eq</span>
+                <div class="flex-1 min-w-0">
+                  <p id="transcript-text" class="font-body-lg text-body-lg text-on-surface leading-relaxed font-normal">
+                    Say or type an order, e.g. “Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180…”
+                  </p>
+                </div>
+              </div>
+
+              <!-- 5-Bar Equalizer & Voice Controls -->
+              <div class="flex items-center gap-2.5 shrink-0 w-full md:w-auto justify-end">
+                <div id="voice-equalizer" class="flex items-center gap-1 h-7 px-2.5 py-1 bg-surface-container-lowest rounded-full border border-outline-variant/40" aria-hidden="true">
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                  <div class="eq-bar"></div>
+                </div>
+
+                <button id="stt-lang-btn" type="button" title="Switch voice recognition language (hi-IN / en-IN)" class="interactive-btn px-2.5 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-primary font-mono text-[11px] font-semibold shadow-sm border border-outline-variant/40">
+                  hi-IN
+                </button>
+
+                <button id="tts-toggle-btn" type="button" title="Mute or unmute spoken read-back" class="interactive-btn px-2.5 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-primary font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1 border border-outline-variant/40">
+                  <span id="tts-toggle-icon" class="material-symbols-outlined text-[16px]">volume_up</span>
+                  <span id="tts-toggle-label">Voice On</span>
+                </button>
+
+                <button id="edit-voice-btn" type="button" title="Edit or type a Hinglish command" class="interactive-btn px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1 border border-outline-variant/40">
+                  <span class="material-symbols-outlined text-[15px]">edit</span>
+                  <span>Edit Voice</span>
+                </button>
+
+                <button id="voice-clear-btn" type="button" title="Reset current order" class="interactive-btn p-1.5 rounded-lg bg-surface-container-lowest text-tertiary hover:text-error shadow-sm border border-outline-variant/40">
+                  <span class="material-symbols-outlined text-[16px]">refresh</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Inline Hinglish Text Command Fallback (No Mic Required) -->
+            <form id="voice-text-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1 border-t border-outline-variant/40">
+              <input
+                id="voice-text-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Type or edit Hinglish command &amp; press Enter (e.g. Hindion-7002 ka rate 220 kar do)…"
+                class="flex-1 bg-surface-container-lowest border border-outline-variant/70 focus:border-primary focus:ring-2 focus:ring-primary-container/25 rounded-lg px-3.5 py-2 text-body-sm text-on-surface placeholder:text-tertiary/70 outline-none transition-all"
+              />
+              <button id="voice-submit-btn" type="submit" class="interactive-btn px-4 py-2 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-sm text-label-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 shrink-0">
+                <span class="material-symbols-outlined text-[16px]">send</span>
+                <span>Process Order</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Multi-Stage Order Processing Stepper (shown immediately on speech/submit end) -->
+        <div id="processing-stepper" class="hidden mt-4 rounded-xl border border-primary/25 bg-emerald-50/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="status" aria-live="polite">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="proc-spinner-wrap shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-lowest border border-primary/25 shadow-sm">
+              <span class="proc-spinner" aria-hidden="true"></span>
+            </div>
+            <div class="min-w-0">
+              <div id="processing-stage-title" class="font-label-md text-label-md font-semibold text-on-surface truncate">
+                Order samajh rahe hain...
+              </div>
+              <div id="processing-stage-sub" class="font-body-sm text-[12px] text-tertiary truncate">
+                Processing your voice input
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0 self-end sm:self-center">
+            <div class="proc-wave" aria-hidden="true">
+              <span class="proc-wave-bar"></span>
+              <span class="proc-wave-bar"></span>
+              <span class="proc-wave-bar"></span>
+              <span class="proc-wave-bar"></span>
+            </div>
+            <div class="flex items-center gap-1.5" aria-hidden="true">
+              <span id="proc-dot-1" class="proc-step-dot is-active"></span>
+              <span id="proc-dot-2" class="proc-step-dot"></span>
+              <span id="proc-dot-3" class="proc-step-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Spoken Reply & Ambiguity Choice Strip -->
+        <div id="ai-reply-banner" class="mt-4 bg-secondary-fixed/40 border border-primary/20 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-shadow">
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5 sm:mt-0">auto_awesome</span>
+            <p id="ai-reply-text" class="font-body-md text-body-md text-on-secondary-fixed font-medium">
+              <strong class="font-semibold text-primary">Awaaz ChemAI:</strong> Ready for your Hinglish order. Tap the mic, type below, or click <em>Try Sample</em>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <span id="speaking-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-primary/30 text-primary font-label-sm text-label-sm font-semibold shadow-sm" aria-live="polite">
+              <span class="speaking-wave" aria-hidden="true">
+                <span class="speaking-bar"></span>
+                <span class="speaking-bar"></span>
+                <span class="speaking-bar"></span>
+                <span class="speaking-bar"></span>
+              </span>
+              <span>Speaking...</span>
+            </span>
+            <div id="ambiguity-bar" class="hidden flex flex-wrap items-center gap-2 shrink-0">
+              <span class="font-label-sm text-label-sm text-amber-900 font-semibold">Choose variant:</span>
+              <div id="ambiguity-pills" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Two Side-by-Side White Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-space-xl">
+
+        <!-- LEFT CARD (lg:col-span-7) -> GST Tax Invoice -->
+        <div id="invoice-card" class="interactive-card card-processing-shimmer lg:col-span-7 bg-surface-container-lowest rounded-2xl shadow-sm p-6 md:p-10 flex flex-col justify-between border border-outline-variant/40">
+          <div>
+            <!-- Invoice Header -->
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between pb-space-lg gap-4">
+              <div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">GST Tax Invoice</h2>
+                  <span id="invoice-status-badge" class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-tertiary text-label-sm font-label-sm">Empty Draft</span>
+                  <span id="gst-mode-badge" class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-primary-container text-label-sm font-label-sm">CGST + SGST (Intra-State)</span>
+                </div>
+                <p id="supplier-subtitle" class="font-body-sm text-body-sm text-tertiary mt-1">
+                  AquaPure Chemicals • Industrial Area, Faridabad, Haryana • GSTIN: 06AABCA1234F1Z5
+                </p>
+              </div>
+              <div class="sm:text-right shrink-0">
+                <div id="invoice-number" class="font-title-md text-title-md font-semibold text-on-surface">#INV-2026-001</div>
+                <div id="invoice-date" class="font-label-sm text-label-sm text-tertiary mt-0.5">Date: —</div>
+              </div>
+            </div>
+
+            <!-- Billed To Details Strip -->
+            <div id="party-card" class="bg-surface-container-low rounded-xl p-5 mb-space-lg flex flex-col sm:flex-row justify-between gap-4 transition-colors">
+              <div>
+                <span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider block">Billed Consignee</span>
+                <div id="party-name" class="font-title-md text-title-md text-on-surface font-semibold mt-1">No party selected yet</div>
+                <div id="party-address" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Speak or select a B2B buyer (e.g. Sharma RO Plant, Apex Utilities Noida)</div>
+              </div>
+              <div class="sm:text-right shrink-0">
+                <span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider block">Tax Identifiers</span>
+                <div class="font-label-md text-label-md font-medium text-on-surface mt-1">
+                  GSTIN: <span id="party-gstin" class="font-mono text-primary font-semibold">—</span>
+                </div>
+                <div id="party-state" class="font-body-sm text-body-sm text-tertiary mt-0.5">State Code: —</div>
+              </div>
+            </div>
+
+            <!-- Chemical Ledger Table -->
+            <div class="overflow-x-auto mb-space-lg">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-container-low/60 text-tertiary font-label-sm text-label-sm uppercase tracking-wider">
+                    <th class="py-3.5 px-4 rounded-l-lg">Item Description</th>
+                    <th class="py-3.5 px-3">HSN Code</th>
+                    <th class="py-3.5 px-3">Quantity</th>
+                    <th class="py-3.5 px-3">Unit Rate (₹)</th>
+                    <th class="py-3.5 px-3">GST</th>
+                    <th class="py-3.5 px-4 text-right">Total (₹)</th>
+                    <th class="py-3.5 pl-1 pr-3 text-right rounded-r-lg w-10" aria-label="Remove item"></th>
+                  </tr>
+                </thead>
+                <tbody id="invoice-items-tbody" class="divide-y divide-surface-container-low">
+                  <tr>
+                    <td colspan="7" class="py-10 px-4 text-center text-body-sm text-tertiary">
+                      No chemical items in draft yet. Tap the mic, type a Hinglish command, or click <strong>Try Sample</strong>.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Computation Breakdown -->
+            <div class="flex flex-col sm:flex-row justify-between items-start pt-2 pb-space-lg gap-6">
+              <div class="text-body-sm text-tertiary max-w-xs">
+                <span class="inline-flex items-center gap-1.5 text-on-surface-variant font-medium">
+                  <span class="material-symbols-outlined text-[16px] text-primary">touch_app</span>
+                  Tip: Tap Qty, Rate, or Discount % to edit inline
+                </span>
+              </div>
+
+              <div class="w-full sm:w-6/12 flex flex-col gap-2.5">
+                <div class="flex justify-between items-center text-body-sm font-body-sm text-on-surface-variant">
+                  <span>Subtotal:</span>
+                  <span id="subtotal-val" class="font-medium font-mono text-on-surface">₹0.00</span>
+                </div>
+                <div id="discount-row" class="flex justify-between items-center gap-2 text-body-sm font-body-sm text-primary">
+                  <span class="inline-flex items-center gap-1 whitespace-nowrap">
+                    <span>Discount</span>
+                    <span class="text-tertiary">(</span><button id="discount-percent-trigger" type="button" title="Tap to edit discount %" class="editable-cell px-1.5 py-0.5 font-mono font-semibold text-primary bg-secondary-fixed/40 rounded border border-primary/20 leading-none">0%</button><span class="text-tertiary">):</span>
+                  </span>
+                  <span id="discount-amount-val" class="font-medium font-mono shrink-0">-₹0.00</span>
+                </div>
+                <div class="flex justify-between items-center text-body-sm font-body-sm text-on-surface-variant">
+                  <span>Taxable Amount:</span>
+                  <span id="taxable-val" class="font-medium font-mono text-on-surface">₹0.00</span>
+                </div>
+
+                <!-- Dynamic CGST+SGST or IGST Rows -->
+                <div id="gst-rows" class="flex flex-col gap-2">
+                  <div class="flex justify-between items-center text-body-sm font-body-sm text-tertiary">
+                    <span>CGST (9%):</span>
+                    <span class="font-medium font-mono text-on-surface">₹0.00</span>
+                  </div>
+                  <div class="flex justify-between items-center text-body-sm font-body-sm text-tertiary">
+                    <span>SGST (9%):</span>
+                    <span class="font-medium font-mono text-on-surface">₹0.00</span>
+                  </div>
+                </div>
+
+                <div class="h-px bg-surface-container my-1"></div>
+                <div class="flex justify-between items-center">
+                  <span class="font-title-md text-title-md font-bold text-on-surface">Grand Total:</span>
+                  <span id="grand-total-val" class="font-headline-lg text-headline-lg font-bold text-primary font-mono">₹0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Row -->
+          <div class="pt-space-md flex flex-col gap-3 border-t border-surface-container-low">
+            <span id="export-guard-hint" class="hidden text-body-sm text-amber-800 font-medium flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[16px]">warning</span>
+              <span id="export-guard-hint-text">Rate required before PDF export</span>
+            </span>
+            <div class="flex flex-wrap items-center justify-end gap-3 w-full">
+              <button id="download-invoice-btn" type="button" class="interactive-btn px-5 py-2.5 rounded-lg bg-inverse-surface hover:bg-on-surface text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                <span>Download Invoice PDF</span>
+              </button>
+              <button id="share-whatsapp-btn" type="button" class="interactive-btn px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-md text-label-md font-semibold shadow-sm flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">share</span>
+                <span>Share on WhatsApp</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT CARD (lg:col-span-5) -> Dispatch Stickers -->
+        <div id="stickers-card" class="interactive-card card-processing-shimmer lg:col-span-5 bg-surface-container-lowest rounded-2xl shadow-sm p-6 md:p-10 flex flex-col justify-between border border-outline-variant/40">
+          <div>
+            <!-- Sticker Section Header -->
+            <div class="flex items-center justify-between pb-space-md gap-3">
+              <div>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Dispatch Stickers</h2>
+                <p class="font-body-sm text-body-sm text-tertiary mt-0.5">Industrial Box &amp; Drum Labels</p>
+              </div>
+              <span id="sticker-count-badge" class="px-3 py-1 rounded-full bg-surface-container-high text-on-primary-container font-label-sm text-label-sm font-semibold shrink-0">0 Labels Ready</span>
+            </div>
+
+            <!-- Interactive Sticker Switcher Bar -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <button id="sticker-prev-btn" type="button" aria-label="Previous sticker" class="interactive-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+              </button>
+              <span id="sticker-counter" class="font-label-sm text-label-sm text-on-surface-variant font-semibold px-3 py-1 rounded-full bg-surface-container-low">No stickers yet</span>
+              <button id="sticker-next-btn" type="button" aria-label="Next sticker" class="interactive-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface border border-outline-variant/60 disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+              </button>
+            </div>
+
+            <!-- Visual Drum/Box Sticker Preview Card -->
+            <div class="bg-surface-container-low rounded-xl p-5 md:p-6 relative overflow-hidden mb-space-md min-h-[268px] flex flex-col justify-center">
+              <div id="sticker-empty-state" class="text-center py-8 text-body-sm text-tertiary">
+                Dispatch stickers (e.g. <strong>BOX 1/4</strong>, <strong>DRUM 1/2</strong>) will appear here automatically as you build an order.
+              </div>
+
+              <div id="sticker-preview-card" class="hidden">
+                <div class="flex items-center justify-between pb-3.5 gap-2">
+                  <span id="sticker-unit-heading" class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-on-surface">BOX 1/4 — ANTISCALANT (25 KG)</span>
+                </div>
+                <div class="bg-surface-container-lowest rounded-lg p-5 shadow-sm space-y-4 border border-outline-variant/30">
+                  <div>
+                    <span class="font-label-sm text-label-sm text-tertiary uppercase block">Party Name</span>
+                    <div id="sticker-party-name" class="font-title-md text-title-md font-bold text-on-surface mt-0.5">—</div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="bg-surface-container-low/70 rounded p-2.5">
+                      <span class="font-label-sm text-label-sm text-tertiary block">Dispatch Date</span>
+                      <span id="sticker-date" class="font-label-md text-label-md font-semibold text-on-surface">—</span>
+                    </div>
+                    <div class="bg-surface-container-low/70 rounded p-2.5">
+                      <span class="font-label-sm text-label-sm text-tertiary block">Invoice / HSN</span>
+                      <span id="sticker-hsn" class="font-label-md text-label-md font-mono font-bold text-primary">—</span>
+                    </div>
+                  </div>
+                  <div class="pt-2 flex items-center justify-center bg-surface-container-low/50 rounded-lg p-3">
+                    <div class="flex flex-col items-center gap-1.5 w-full">
+                      <svg id="sticker-barcode-svg" class="h-9 w-full max-w-[200px] text-on-surface" fill="currentColor" viewBox="0 0 180 36"></svg>
+                      <span id="sticker-barcode-text" class="font-mono text-label-sm text-tertiary tracking-widest text-[11px] text-center">INV-2026-001-01-01</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Packaging Summary Pill -->
+            <div class="pb-4">
+              <span id="sticker-summary-pill" class="inline-flex items-center px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm font-medium">
+                Ready for A4 2-column thermal/laser label sheet
+              </span>
+            </div>
+          </div>
+
+          <!-- Sticker Actions -->
+          <div class="pt-space-md flex flex-wrap items-center justify-between gap-3 border-t border-surface-container-low">
+            <button id="download-stickers-btn" type="button" class="interactive-btn w-full px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-md text-label-md font-semibold shadow-sm flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-[18px]">download</span>
+              <span id="download-stickers-label">Download Stickers PDF</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Slide-Over Invoice History Drawer -->
+  <div id="history-backdrop" class="history-backdrop fixed inset-0 z-[60] bg-on-surface/30 backdrop-blur-[2px]" aria-hidden="true"></div>
+  <aside id="history-drawer" class="history-drawer fixed top-0 right-0 bottom-0 z-[70] w-full max-w-md bg-surface-container-lowest border-l border-outline-variant/60 shadow-2xl flex flex-col" role="dialog" aria-modal="true" aria-labelledby="history-drawer-title" aria-hidden="true">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-outline-variant/50 flex items-center justify-between gap-3 bg-surface/95">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+          <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h2 id="history-drawer-title" class="font-title-md text-title-md font-bold text-on-surface truncate">Invoice History</h2>
+            <span id="history-drawer-badge" class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-primary-container font-label-sm text-[11px] font-semibold">0 saved</span>
+          </div>
+          <p class="font-body-sm text-[12px] text-tertiary truncate">Search, filter, reload or download past GST bills</p>
+        </div>
+      </div>
+      <button id="history-close-btn" type="button" aria-label="Close invoice history" class="interactive-btn w-8 h-8 rounded-lg flex items-center justify-center text-tertiary hover:text-on-surface hover:bg-surface-container-low transition-colors">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </div>
+
+    <!-- Search & Date Filter Strip -->
+    <div class="px-5 py-3.5 border-b border-outline-variant/40 bg-surface-container-low/50 flex flex-col gap-2.5">
+      <div class="relative">
+        <span class="material-symbols-outlined text-[18px] text-tertiary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+        <input
+          id="history-search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Search by company or invoice #..."
+          class="w-full pl-9 pr-3 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant/70 focus:border-primary focus:ring-2 focus:ring-primary-container/25 text-body-sm text-on-surface placeholder:text-tertiary/70 outline-none transition-all"
+        />
+      </div>
+      <div class="flex items-end gap-2">
+        <label class="flex-1 min-w-0 flex flex-col gap-1">
+          <span class="font-label-sm text-[11px] text-tertiary uppercase tracking-wider">From</span>
+          <input
+            id="history-date-from"
+            type="date"
+            aria-label="Filter from date"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/70 focus:border-primary text-[12px] text-on-surface outline-none"
+          />
+        </label>
+        <label class="flex-1 min-w-0 flex flex-col gap-1">
+          <span class="font-label-sm text-[11px] text-tertiary uppercase tracking-wider">To</span>
+          <input
+            id="history-date-to"
+            type="date"
+            aria-label="Filter to date"
+            class="w-full px-2.5 py-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant/70 focus:border-primary text-[12px] text-on-surface outline-none"
+          />
+        </label>
+        <button id="history-clear-filters-btn" type="button" class="interactive-btn px-3 py-1.5 rounded-lg border border-outline-variant/70 bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant font-label-sm text-[12px] font-semibold shrink-0">
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Saved Invoices List -->
+    <div id="history-list-scroll" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+      <div id="history-loading" class="hidden py-10 text-center text-body-sm text-tertiary">
+        Loading saved invoices…
+      </div>
+      <div id="history-empty-state" class="py-12 px-4 text-center flex flex-col items-center gap-2">
+        <div class="w-12 h-12 rounded-2xl bg-surface-container-low flex items-center justify-center text-tertiary">
+          <span class="material-symbols-outlined text-[24px]">inventory_2</span>
+        </div>
+        <p class="font-label-md text-label-md font-semibold text-on-surface">No saved invoices found</p>
+        <p class="font-body-sm text-body-sm text-tertiary max-w-xs">
+          Download an Invoice PDF, Stickers PDF, or share on WhatsApp to track bills here automatically.
+        </p>
+      </div>
+      <div id="history-list" class="space-y-3"></div>
+    </div>
+  </aside>
+
+</body>
+</html>

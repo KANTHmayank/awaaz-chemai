@@ -1,0 +1,32 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# SQLite databases & local data
+data/*.db
+data/*.sqlite*
+/data/
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# IDE & OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary test audio / PDF dumps in root
+/*.pdf
+/*.mp3
+/*.wav
+/*.webm
+/*.ogg
+/*.m4a

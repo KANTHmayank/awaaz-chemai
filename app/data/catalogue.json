@@ -1,0 +1,101 @@
+[
+  {
+    "id": "antiscalant",
+    "name": "Antiscalant",
+    "pack_size": 25,
+    "unit": "kg",
+    "container_type": "Box",
+    "hsn_code": "38249900",
+    "gst_rate": 18,
+    "default_rate": 180,
+    "aliases": [
+      "antiscalant",
+      "anti scalant",
+      "anti-scalant",
+      "ro antiscalant"
+    ]
+  },
+  {
+    "id": "polyelectrolyte",
+    "name": "Polyelectrolyte",
+    "pack_size": 25,
+    "unit": "kg",
+    "container_type": "Bag",
+    "hsn_code": "39069090",
+    "gst_rate": 18,
+    "default_rate": 240,
+    "aliases": [
+      "polyelectrolyte",
+      "poly electrolyte",
+      "poly",
+      "flocculant"
+    ]
+  },
+  {
+    "id": "hydrogen-peroxide",
+    "name": "Hydrogen Peroxide",
+    "pack_size": 50,
+    "unit": "L",
+    "container_type": "Carboy",
+    "hsn_code": "28470000",
+    "gst_rate": 18,
+    "default_rate": 65,
+    "aliases": [
+      "hydrogen peroxide",
+      "peroxide",
+      "h2o2"
+    ]
+  },
+  {
+    "id": "ph-correction-chemical",
+    "name": "pH Correction Chemical",
+    "pack_size": 25,
+    "unit": "kg",
+    "container_type": "Drum",
+    "hsn_code": "38249990",
+    "gst_rate": 18,
+    "default_rate": 95,
+    "aliases": [
+      "ph correction chemical",
+      "ph correction",
+      "ph chemical",
+      "ph booster"
+    ]
+  },
+  {
+    "id": "hindion-7002",
+    "name": "Hindion-7002",
+    "pack_size": 25,
+    "unit": "kg",
+    "container_type": "Drum",
+    "hsn_code": "39140090",
+    "gst_rate": 18,
+    "default_rate": 210,
+    "aliases": [
+      "hindion-7002",
+      "hindion 7002",
+      "7002",
+      "indian-7002",
+      "indian 7002",
+      "indian"
+    ]
+  },
+  {
+    "id": "hindion-7020",
+    "name": "Hindion-7020",
+    "pack_size": 25,
+    "unit": "kg",
+    "container_type": "Drum",
+    "hsn_code": "39140090",
+    "gst_rate": 18,
+    "default_rate": 225,
+    "aliases": [
+      "hindion-7020",
+      "hindion 7020",
+      "7020",
+      "indian-7020",
+      "indian 7020",
+      "indian"
+    ]
+  }
+]

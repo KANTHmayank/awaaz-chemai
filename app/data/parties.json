@@ -1,0 +1,47 @@
+[
+  {
+    "id": "sharma-ro-plant",
+    "name": "Sharma RO Plant",
+    "city": "Faridabad",
+    "state": "Haryana",
+    "state_code": "06",
+    "gstin": "06AABCS1429B1Z2",
+    "address": "Plot 14, Sector 24 Industrial Area, Faridabad, Haryana 121005"
+  },
+  {
+    "id": "metro-aqua-solutions",
+    "name": "Metro Aqua Solutions",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "state_code": "06",
+    "gstin": "06AADCM4812K1Z8",
+    "address": "Phase II, Udyog Vihar, Gurugram, Haryana 122016"
+  },
+  {
+    "id": "apex-utilities",
+    "name": "Apex Utilities",
+    "city": "Noida",
+    "state": "Uttar Pradesh",
+    "state_code": "09",
+    "gstin": "09AABCA7731M1Z4",
+    "address": "B-42, Sector 63, Noida, Uttar Pradesh 201301"
+  },
+  {
+    "id": "verma-water-works",
+    "name": "Verma Water Works",
+    "city": "Delhi",
+    "state": "Delhi",
+    "state_code": "07",
+    "gstin": "07AAACV9054R1Z9",
+    "address": "C-18, Okhla Industrial Area Phase I, New Delhi 110020"
+  },
+  {
+    "id": "sunrise-bottlers",
+    "name": "Sunrise Bottlers",
+    "city": "Bhiwadi",
+    "state": "Rajasthan",
+    "state_code": "08",
+    "gstin": "08AABCS6320N1Z1",
+    "address": "RIICO Industrial Area, Bhiwadi, Rajasthan 301019"
+  }
+]
