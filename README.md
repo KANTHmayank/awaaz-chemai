@@ -4,6 +4,7 @@ Live App : https://awaaz-chemai.vercel.app/
 
 > **Aapki Awaaz, Hamara Kaam** — Voice-first Hinglish GST billing & chemical box/drum dispatch stickers for Indian B2B water-treatment chemical SMBs.
 > Built for the **Scaler x Wispr Flow "Build for Bharat" Hackathon** (*Theme: Livelihoods and Small Business*).
+> Voice-First Development Workflow: Built using Wispr Flow for hands-free voice dictation while drafting architectural specs, iterating on prompts in Gemini, and driving slice-by-slice engineering inside Antigravity IDE.
 
 ---
 
