@@ -10,7 +10,10 @@ from rapidfuzz import fuzz, process
 from app.models.schemas import InvoiceDraft, OrderItem, Party, VoiceResponse
 from app.services.parser_base import (
     BaseOrderParser,
+    build_catalogue_inquiry_replies,
+    build_general_help_replies,
     build_item_removal_replies,
+    build_party_inquiry_replies,
     build_rate_inquiry_replies,
     finalize_voice_response,
     load_catalogue,
@@ -108,6 +111,9 @@ _VERB_BEFORE_DO = {
     "de",
     "bana",
     "bata",
+    "dikha",
+    "suna",
+    "sunao",
     "check",
     "print",
     "export",
@@ -202,6 +208,213 @@ _STANDARD_RATE_CUES = (
     "catalogue rate",
     "catalog rate",
     "std rate",
+)
+_RATE_WORD_CUES = (
+    "rate",
+    "price",
+    "bhav",
+    "daam",
+    "dam",
+    "kitne ka",
+    "kitna ka",
+    "cost",
+    "रेट",
+    "दाम",
+    "भाव",
+)
+_CATALOGUE_STRONG_CUES = (
+    "catalogue",
+    "catalog",
+    "कैटलॉग",
+    "inventory",
+    "stock mein",
+    "in stock",
+    "available items",
+    "available item",
+    "available chemicals",
+    "available chemical",
+    "available products",
+    "available product",
+    "items available",
+    "item available",
+    "chemicals available",
+    "chemical available",
+    "products available",
+    "product available",
+    "product list",
+    "products list",
+    "item list",
+    "items list",
+    "chemical list",
+    "chemicals list",
+    "list of items",
+    "list of chemicals",
+    "list of products",
+    "kaun kaun se",
+    "kaun-kaun se",
+    "kon kon se",
+    "kon-kon se",
+    "kaun kaun",
+    "kaun-kaun",
+    "kon kon",
+    "kon-kon",
+    "kaun se items",
+    "kaunse items",
+    "kaun se item",
+    "kaunse item",
+    "kaun se chemical",
+    "kaunse chemical",
+    "kaun se product",
+    "kaunse product",
+    "kaun se variant",
+    "kaunse variant",
+    "kya kya item",
+    "kya kya chemical",
+    "kya kya product",
+    "kya-kya item",
+    "kya-kya chemical",
+    "kya-kya product",
+    "kya kya available",
+    "kya-kya available",
+    "kya kya hai",
+    "kya-kya hai",
+    "kya milta",
+    "kya bechte",
+    "कौन-कौन से",
+    "कौन कौन से",
+    "कौन-कौन",
+    "कौन कौन",
+    "कौन से आइटम",
+    "कौन से केमिकल",
+    "कौन से प्रोडक्ट",
+    "क्या-क्या",
+    "क्या क्या",
+    "उपलब्ध हैं",
+    "उपलब्ध है",
+    "आइटम उपलब्ध",
+    "आइटम्स उपलब्ध",
+    "केमिकल उपलब्ध",
+)
+_CATALOGUE_AVAIL_WORDS = (
+    "available",
+    "uplabdh",
+    "उपलब्ध",
+    "stock",
+    "milta",
+    "मिलता",
+)
+_CATALOGUE_SUBJECT_WORDS = (
+    "item",
+    "items",
+    "chemical",
+    "chemicals",
+    "product",
+    "products",
+    "variant",
+    "variants",
+    "maal",
+    "samaan",
+    "saman",
+    "naam",
+    "name",
+    "names",
+    "आइटम",
+    "आइटम्स",
+    "केमिकल",
+    "प्रोडक्ट",
+    "नाम",
+    "लिस्ट",
+    "list",
+)
+_CATALOGUE_QUESTION_WORDS = (
+    "kaun",
+    "kon",
+    "kya",
+    "which",
+    "what",
+    "do you have",
+    "batao",
+    "bataiye",
+    "bata do",
+    "bata de",
+    "dikhao",
+    "dikha do",
+    "list",
+    "show",
+    "tell",
+    "कौन",
+    "क्या",
+    "बताओ",
+    "दिखाओ",
+    "?",
+)
+_EXAMPLE_CUES = (
+    "jaise",
+    "like",
+    "example",
+    "for example",
+    "e.g.",
+    "wagera",
+    "wagerah",
+    "vagerah",
+    "etc",
+    "ho gaya",
+    "hogaya",
+    "जैसे",
+    "वगैरह",
+    "आदि",
+)
+_ALL_CATALOGUE_CUES = (
+    "sabhi",
+    "saare",
+    "sare",
+    "poore",
+    "poora",
+    "full list",
+    "complete list",
+    "all items",
+    "all chemicals",
+    "all products",
+    "mere paas",
+    "hamare paas",
+    "aapke paas",
+    "tumhare paas",
+    "हमारे पास",
+    "मेरे पास",
+    "आपके पास",
+    "सभी",
+    "सारे",
+)
+_PARTY_INQUIRY_SUBJECTS = (
+    "party",
+    "parties",
+    "customer",
+    "customers",
+    "client",
+    "clients",
+    "buyer",
+    "buyers",
+    "पार्टी",
+    "पार्टियां",
+    "ग्राहक",
+)
+_GENERAL_HELP_CUES = (
+    "hello",
+    "namaste",
+    "namaskar",
+    "नमस्ते",
+    "help",
+    "madad",
+    "मदद",
+    "kya kar sakte",
+    "kya kar sakta",
+    "kaise use",
+    "kaise kaam",
+    "what can you do",
+    "how do i use",
+    "how does this work",
+    "क्या कर सकते",
+    "कैसे इस्तेमाल",
 )
 
 
@@ -392,7 +605,9 @@ def _match_chemical(
         r"ka|ki|ke|pe|par|kar|karo|do|de|rs|rupees|rupaye|per|bhi|add|please|kripya|"
         r"standard|default|normal|catalogue|catalog|std|laga|lagao|"
         r"hata|hatao|remove|delete|nikal|nikalo|cancel|drop|nahi|nhi|chahiye|mat|bhejo|"
-        r"kya|hai|kitne|kitna|batao|bataiye|what|is|how|much|list)\b",
+        r"kya|hai|hain|kitne|kitna|batao|bataiye|what|is|are|how|much|list|available|uplabdh|stock|"
+        r"item|items|chemical|chemicals|product|products|variant|variants|naam|name|names|"
+        r"kaun|kon|se|mere|hamare|aapke|paas|mujhe|jaise|ho|gaya|dikhao|dikha|show|tell|all|sab|sabhi|saare)\b",
         " ",
         low,
     )
@@ -560,6 +775,234 @@ def _extract_item_fields(
     return item
 
 
+def _has_explicit_order_transaction_markers(low_norm: str) -> bool:
+    """Return True when text contains concrete order/edit/remove/discount quantities or actions."""
+    container_words_re = "|".join(_CONTAINER_MAP.keys())
+    return (
+        any(cue in low_norm for cue in _RESET_CUES)
+        or any(cue in low_norm for cue in _REMOVE_CUES)
+        or any(cue in low_norm for cue in _EDIT_CUES)
+        or bool(
+            re.search(
+                r"(?:discount\s*(?:of|is|ko)?\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:%|percent|pct|pratishat)\s*discount)",
+                low_norm,
+            )
+        )
+        or bool(
+            re.search(
+                r"\b\d+(?:\.\d+)?\s*(?:kgs?|kilos?|kilograms?|l|ltr|litre|liter|litres|liters)\b",
+                low_norm,
+            )
+        )
+        or bool(re.search(rf"\b\d+\s*({container_words_re})\b", low_norm))
+        or bool(
+            re.search(
+                r"(?:rate|@|rs\.?|rupees|rupaye|price|bhav)\s*(?:of|is|ka|ke|:)?\s*\d+",
+                low_norm,
+            )
+        )
+        or bool(
+            re.search(
+                r"\b\d+(?:\.\d+)?\s*(?:rs|rupees|rupaye|per\s*kg|per\s*l|/kg|/l)\b",
+                low_norm,
+            )
+        )
+    )
+
+
+def detect_party_inquiry(text: str) -> bool:
+    """Detect non-destructive questions asking for the list of saved B2B parties."""
+    low = text.strip().lower()
+    if not low or _has_explicit_order_transaction_markers(low):
+        return False
+    has_party_subject = any(w in low for w in _PARTY_INQUIRY_SUBJECTS)
+    has_question = any(q in low for q in _CATALOGUE_QUESTION_WORDS) or any(
+        w in low for w in ("kaun", "kon", "list", "available", "registered", "saved", "sabhi", "all")
+    )
+    return has_party_subject and has_question
+
+
+def detect_general_help(text: str) -> bool:
+    """Detect greetings or general capability/help questions."""
+    low = text.strip().lower()
+    if not low or _has_explicit_order_transaction_markers(low):
+        return False
+    if re.fullmatch(r"(hi|hey|hello|namaste|namaskar|नमस्ते|help|madad)[!.?\s]*", low):
+        return True
+    return any(cue in low for cue in _GENERAL_HELP_CUES)
+
+
+def detect_catalogue_inquiry(
+    text: str,
+    catalogue: list[dict[str, Any]],
+) -> tuple[bool, bool, list[dict[str, Any]]]:
+    """Detect questions asking which chemicals/items are available in the catalogue.
+
+    Returns (is_catalogue_inquiry, is_filtered, matched_items).
+    """
+    low = normalize_hindi_numbers(text.strip()).lower()
+    if not low:
+        return False, False, []
+    if _has_explicit_order_transaction_markers(low):
+        return False, False, []
+    if detect_party_inquiry(low):
+        return False, False, []
+
+    # Keep explicit price/rate questions routed to rate_inquiry unless asking for available items/catalogue.
+    has_rate_word = any(w in low for w in _RATE_WORD_CUES)
+    has_avail_or_items = any(
+        w in low
+        for w in (
+            "available",
+            "uplabdh",
+            "उपलब्ध",
+            "catalogue",
+            "catalog",
+            "कैटलॉग",
+            "items",
+            "chemicals",
+            "products",
+            "naam",
+            "name",
+            "names",
+            "आइटम",
+            "केमिकल",
+            "नाम",
+        )
+    )
+    if has_rate_word and not has_avail_or_items:
+        return False, False, []
+
+    has_strong = any(cue in low for cue in _CATALOGUE_STRONG_CUES)
+    has_avail_and_q = any(w in low for w in _CATALOGUE_AVAIL_WORDS) and (
+        any(q in low for q in _CATALOGUE_QUESTION_WORDS)
+        or any(s in low for s in _CATALOGUE_SUBJECT_WORDS)
+    )
+    has_subject_and_ask = (
+        any(s in low for s in _CATALOGUE_SUBJECT_WORDS)
+        and any(
+            q in low
+            for q in (
+                "batao",
+                "bataiye",
+                "bata do",
+                "bata de",
+                "dikhao",
+                "dikha do",
+                "list",
+                "show",
+                "tell",
+                "kaun",
+                "kon",
+                "which",
+                "what",
+                "बताओ",
+                "दिखाओ",
+                "कौन",
+            )
+        )
+        and any(
+            w in low
+            for w in (
+                "available",
+                "uplabdh",
+                "hai",
+                "hain",
+                "paas",
+                "catalogue",
+                "catalog",
+                "naam",
+                "name",
+                "names",
+                "list",
+                "all",
+                "sab",
+                "sabhi",
+                "saare",
+                "है",
+                "हैं",
+                "नाम",
+                "उपलब्ध",
+            )
+        )
+    )
+
+    if not (has_strong or has_avail_and_q or has_subject_and_ask):
+        return False, False, []
+
+    cat_by_name = {c["name"]: c for c in catalogue}
+    segments = [
+        seg.strip()
+        for seg in re.split(r"[,;\n]+|\band\b|\baur\b|\bya\b|\bor\b", low, flags=re.IGNORECASE)
+        if seg.strip()
+    ]
+    matched_items: list[dict[str, Any]] = []
+    seen_names: set[str] = set()
+    matched_groups = 0
+    for seg in segments:
+        cat_item, is_ambig, candidates = _match_chemical(seg, catalogue)
+        if cat_item is None:
+            continue
+        matched_groups += 1
+        if is_ambig and candidates:
+            for cand in candidates:
+                c_item = cat_by_name.get(cand)
+                if c_item and c_item["name"] not in seen_names:
+                    matched_items.append(c_item)
+                    seen_names.add(c_item["name"])
+        elif cat_item["name"] not in seen_names:
+            matched_items.append(cat_item)
+            seen_names.add(cat_item["name"])
+
+    has_example_cue = any(cue in low for cue in _EXAMPLE_CUES)
+    has_all_cue = any(cue in low for cue in _ALL_CATALOGUE_CUES)
+    asks_generic_list = any(
+        cue in low
+        for cue in (
+            "catalogue",
+            "catalog",
+            "कैटलॉग",
+            "kaun-kaun",
+            "kaun kaun",
+            "kon kon",
+            "kon-kon",
+            "kya kya",
+            "kya-kya",
+            "कौन-कौन",
+            "कौन कौन",
+            "क्या-क्या",
+            "क्या क्या",
+            "item list",
+            "items list",
+            "product list",
+            "chemical list",
+            "naam batao",
+            "name batao",
+            "नाम बताओ",
+        )
+    )
+
+    # If user asks for all available items (even while mentioning examples like "jaise Indian, antiscalant"),
+    # return the full catalogue rather than filtering to only the examples.
+    if (
+        has_example_cue
+        or has_all_cue
+        or (asks_generic_list and (not matched_items or matched_groups >= 2))
+    ):
+        return True, False, list(catalogue)
+
+    if matched_items:
+        return True, True, matched_items
+
+    if asks_generic_list or any(
+        w in low for w in ("items", "chemicals", "products", "list", "naam", "names", "आइटम", "केमिकल")
+    ):
+        return True, False, list(catalogue)
+
+    # User asked availability of a specific unknown product (e.g. "kya Bleaching Powder available hai?").
+    return True, True, []
+
+
 class LocalHinglishParser(BaseOrderParser):
     """Zero-key deterministic Hinglish voice parser."""
 
@@ -633,6 +1076,70 @@ class LocalHinglishParser(BaseOrderParser):
         cat_by_name = {c["name"]: c for c in catalogue}
         cat_by_id = {c["id"]: c for c in catalogue}
 
+        def _existing_ambiguities(draft_obj: InvoiceDraft) -> list[dict[str, Any]]:
+            return [
+                {
+                    "field": f"items[{idx}].product_name",
+                    "selected": item.product_name,
+                    "candidates": item.candidates,
+                    "message": f"Did you mean {' or '.join(item.candidates)}?",
+                }
+                for idx, item in enumerate(draft_obj.items)
+                if item.is_ambiguous
+            ]
+
+        # 0a. Non-destructive Catalogue / Available Items Inquiry (never mutates current_draft).
+        is_cat_inquiry, is_cat_filtered, cat_matched = detect_catalogue_inquiry(
+            normalized,
+            catalogue,
+        )
+        if is_cat_inquiry and detected_party is None:
+            reply_en, reply_hi = build_catalogue_inquiry_replies(
+                cat_matched if is_cat_filtered else None,
+                is_filtered=is_cat_filtered,
+            )
+            return finalize_voice_response(
+                base_draft,
+                changed_fields=[],
+                ambiguities=_existing_ambiguities(base_draft),
+                engine_mode="local_fallback",
+                spoken_reply=reply_en,
+                spoken_reply_hi=reply_hi,
+                is_edit=False,
+                intent="catalogue_inquiry",
+                inquired_names=[c["name"] for c in cat_matched] if is_cat_filtered else [],
+                is_filtered_catalogue=is_cat_filtered,
+            )
+
+        # 0b. Non-destructive Party List Inquiry (never mutates current_draft).
+        if detect_party_inquiry(low_norm):
+            reply_en, reply_hi = build_party_inquiry_replies(parties)
+            return finalize_voice_response(
+                base_draft,
+                changed_fields=[],
+                ambiguities=_existing_ambiguities(base_draft),
+                engine_mode="local_fallback",
+                spoken_reply=reply_en,
+                spoken_reply_hi=reply_hi,
+                is_edit=False,
+                intent="general_inquiry",
+                is_party_inquiry=True,
+            )
+
+        # 0c. Non-destructive Greeting / Help Inquiry (never mutates current_draft).
+        if detect_general_help(low_norm) and detected_party is None:
+            reply_en, reply_hi = build_general_help_replies()
+            return finalize_voice_response(
+                base_draft,
+                changed_fields=[],
+                ambiguities=_existing_ambiguities(base_draft),
+                engine_mode="local_fallback",
+                spoken_reply=reply_en,
+                spoken_reply_hi=reply_hi,
+                is_edit=False,
+                intent="general_inquiry",
+            )
+
         # Non-destructive Rate Inquiry intent (never mutates current_draft).
         container_words_re = "|".join(_CONTAINER_MAP.keys())
         has_order_or_edit_markers = (
@@ -680,24 +1187,16 @@ class LocalHinglishParser(BaseOrderParser):
                     seen_names.add(cat_item["name"])
 
             reply_en, reply_hi = build_rate_inquiry_replies(inquired_cats)
-            existing_ambiguities = [
-                {
-                    "field": f"items[{idx}].product_name",
-                    "selected": item.product_name,
-                    "candidates": item.candidates,
-                    "message": f"Did you mean {' or '.join(item.candidates)}?",
-                }
-                for idx, item in enumerate(base_draft.items)
-                if item.is_ambiguous
-            ]
             return finalize_voice_response(
                 base_draft,
                 changed_fields=[],
-                ambiguities=existing_ambiguities,
+                ambiguities=_existing_ambiguities(base_draft),
                 engine_mode="local_fallback",
                 spoken_reply=reply_en,
                 spoken_reply_hi=reply_hi,
                 is_edit=False,
+                intent="rate_inquiry",
+                inquired_names=[c["name"] for c in inquired_cats],
             )
 
         # Voice Item Removal intent (e.g. "Polyelectrolyte hata do", "Antiscalant remove kar do").
@@ -749,6 +1248,8 @@ class LocalHinglishParser(BaseOrderParser):
                 spoken_reply=reply_en,
                 spoken_reply_hi=reply_hi,
                 is_edit=bool(removed_names),
+                intent="remove_item",
+                removed_names=removed_names,
             )
 
         # Parse chemical items from clauses.
@@ -811,12 +1312,24 @@ class LocalHinglishParser(BaseOrderParser):
                             "message": f"Did you mean {' or '.join(item.candidates)}?",
                         }
                     )
+            is_pure_reset = has_reset_cue and not parsed_items and detected_party is None
             return finalize_voice_response(
                 base_draft,
                 changed_fields=changed_fields,
                 ambiguities=ambiguities,
                 engine_mode="local_fallback",
                 is_edit=False,
+                intent="reset" if is_pure_reset else "new_order",
+                spoken_reply=(
+                    "Draft clear kar diya hai. Naya order bol sakte hain ya available items pooch sakte hain."
+                    if is_pure_reset
+                    else None
+                ),
+                spoken_reply_hi=(
+                    "ड्राफ्ट क्लियर कर दिया है। नया ऑर्डर बोल सकते हैं या उपलब्ध आइटम पूछ सकते हैं।"
+                    if is_pure_reset
+                    else None
+                ),
             )
 
         # Patch / merge into existing draft.
@@ -915,4 +1428,5 @@ class LocalHinglishParser(BaseOrderParser):
             ambiguities=ambiguities,
             engine_mode="local_fallback",
             is_edit=bool(current_draft and current_draft.items),
+            intent="patch_draft" if (current_draft and current_draft.items) else "new_order",
         )

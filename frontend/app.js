@@ -3,25 +3,217 @@
   "use strict";
 
   const DEFAULT_TRANSCRIPT_HINT =
-    "Say or type an order, e.g. “Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180…”";
+    "Say or type an order or question, e.g. “Kaun-kaun se items available hain?” or “Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180…”";
 
-  const PROCESSING_STAGES = [
-    {
-      delayMs: 0,
-      title: "Order samajh rahe hain...",
-      sub: "Processing your voice input",
+  const PROCESSING_PROFILES = {
+    audio_auto: {
+      badge: "Voice Analysis",
+      micSub: "Listening & understanding your voice",
+      shimmerCards: false,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Aapki awaaz transcribe ho rahi hai...",
+          sub: "Converting your voice input into Hinglish text",
+        },
+        {
+          delayMs: 1200,
+          title: "Aapka sawaal ya command samajh rahe hain...",
+          sub: "Detecting whether this is a catalogue query, rate check, edit, or order",
+        },
+        {
+          delayMs: 2800,
+          title: "Aapke input ke hisaab se jawaab taiyaar ho raha hai...",
+          sub: "Preparing the right action & Hindi response",
+        },
+      ],
     },
-    {
-      delayMs: 1500,
-      title: "GST aur box stickers calculate ho rahe hain...",
-      sub: "Calculating totals & labels",
+    catalogue_inquiry: {
+      badge: "Catalogue Lookup",
+      micSub: "Checking available chemicals",
+      shimmerCards: false,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Available items ka sawaal samajh rahe hain...",
+          sub: "Understanding your catalogue inquiry (bill unchanged)",
+        },
+        {
+          delayMs: 700,
+          title: "Chemical catalogue aur pack sizes check ho rahe hain...",
+          sub: "Looking up available products & standard rates",
+        },
+        {
+          delayMs: 1800,
+          title: "Available items ki list taiyaar ho rahi hai...",
+          sub: "Preparing your text & Hindi voice reply",
+        },
+      ],
     },
-    {
-      delayMs: 3500,
-      title: "Hindi voice response taiyaar ho raha hai...",
-      sub: "Finalizing response",
+    rate_inquiry: {
+      badge: "Rate Check",
+      micSub: "Checking standard catalogue rate",
+      shimmerCards: false,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Rate inquiry samajh rahe hain...",
+          sub: "Reading your price question (bill unchanged)",
+        },
+        {
+          delayMs: 700,
+          title: "Catalogue se standard rate check ho raha hai...",
+          sub: "Fetching exact unit rate & pack details",
+        },
+        {
+          delayMs: 1800,
+          title: "Rate ka jawaab taiyaar ho raha hai...",
+          sub: "Preparing price response",
+        },
+      ],
     },
-  ];
+    general_inquiry: {
+      badge: "General Query",
+      micSub: "Preparing your answer",
+      shimmerCards: false,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Aapka sawaal samajh rahe hain...",
+          sub: "Understanding your question (bill unchanged)",
+        },
+        {
+          delayMs: 700,
+          title: "Master data se sahi jaankari nikal rahe hain...",
+          sub: "Checking catalogue, parties & capabilities",
+        },
+        {
+          delayMs: 1800,
+          title: "Jawaab taiyaar ho raha hai...",
+          sub: "Finalizing response",
+        },
+      ],
+    },
+    remove_item: {
+      badge: "Remove Item",
+      micSub: "Updating draft items",
+      shimmerCards: true,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Hatane wala item pehchan rahe hain...",
+          sub: "Identifying item to remove from active draft",
+        },
+        {
+          delayMs: 800,
+          title: "Bill se item hata kar GST aur stickers update ho rahe hain...",
+          sub: "Recalculating invoice & dispatch labels",
+        },
+        {
+          delayMs: 2000,
+          title: "Updated total confirmation taiyaar ho rahi hai...",
+          sub: "Finalizing response",
+        },
+      ],
+    },
+    patch_draft: {
+      badge: "Draft Update",
+      micSub: "Updating active invoice draft",
+      shimmerCards: true,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Bill mein badlaav samajh rahe hain...",
+          sub: "Reading your requested edit",
+        },
+        {
+          delayMs: 900,
+          title: "Naya rate/quantity aur GST recalculate ho raha hai...",
+          sub: "Recalculating GST totals & dispatch stickers",
+        },
+        {
+          delayMs: 2200,
+          title: "Updated bill summary taiyaar ho rahi hai...",
+          sub: "Finalizing confirmation",
+        },
+      ],
+    },
+    reset: {
+      badge: "Reset Draft",
+      micSub: "Clearing current draft",
+      shimmerCards: true,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Reset command samajh rahe hain...",
+          sub: "Clearing active draft",
+        },
+        {
+          delayMs: 700,
+          title: "Naya blank draft taiyaar ho raha hai...",
+          sub: "Preparing fresh invoice",
+        },
+        {
+          delayMs: 1600,
+          title: "Confirmation taiyaar ho rahi hai...",
+          sub: "Finalizing",
+        },
+      ],
+    },
+    new_order: {
+      badge: "GST Order",
+      micSub: "Preparing invoice & dispatch stickers",
+      shimmerCards: true,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Order details extract ho rahi hain...",
+          sub: "Extracting party, chemicals, quantity & rates",
+        },
+        {
+          delayMs: 1100,
+          title: "GST aur box/drum stickers calculate ho rahe hain...",
+          sub: "Computing deterministic GST totals & dispatch labels",
+        },
+        {
+          delayMs: 2600,
+          title: "Bill confirmation taiyaar ho rahi hai...",
+          sub: "Finalizing invoice summary",
+        },
+      ],
+    },
+  };
+
+  const INTENT_META = {
+    catalogue_inquiry: {
+      label: "Catalogue Inquiry",
+      pillClass: "bg-sky-50 border border-sky-200 text-sky-900",
+    },
+    rate_inquiry: {
+      label: "Rate Check",
+      pillClass: "bg-sky-50 border border-sky-200 text-sky-900",
+    },
+    general_inquiry: {
+      label: "General Info",
+      pillClass: "bg-indigo-50 border border-indigo-200 text-indigo-900",
+    },
+    new_order: {
+      label: "New GST Order",
+      pillClass: "bg-emerald-50 border border-emerald-200 text-emerald-900",
+    },
+    patch_draft: {
+      label: "Draft Update",
+      pillClass: "bg-emerald-50 border border-emerald-200 text-emerald-900",
+    },
+    remove_item: {
+      label: "Item Removed",
+      pillClass: "bg-amber-50 border border-amber-300 text-amber-900",
+    },
+    reset: {
+      label: "Draft Reset",
+      pillClass: "bg-slate-100 border border-slate-300 text-slate-800",
+    },
+  };
 
   const DEMO_SAMPLES = [
     {
@@ -55,6 +247,9 @@
     lastTranscript: "",
     spokenReply: "",
     spokenReplyHi: "",
+    lastIntent: null,
+    thinkingSteps: [],
+    activeProcessingProfile: "audio_auto",
     ttsMuted: false,
     ttsAbortController: null,
     activeAudio: null,
@@ -138,11 +333,15 @@
 
     aiReplyBanner: document.getElementById("ai-reply-banner"),
     aiReplyText: document.getElementById("ai-reply-text"),
+    aiThinkingTrace: document.getElementById("ai-thinking-trace"),
+    aiIntentPill: document.getElementById("ai-intent-pill"),
+    aiThinkingStepsList: document.getElementById("ai-thinking-steps-list"),
     speakingBadge: document.getElementById("speaking-badge"),
     ambiguityBar: document.getElementById("ambiguity-bar"),
     ambiguityPills: document.getElementById("ambiguity-pills"),
 
     processingStepper: document.getElementById("processing-stepper"),
+    processingIntentBadge: document.getElementById("processing-intent-badge"),
     processingStageTitle: document.getElementById("processing-stage-title"),
     processingStageSub: document.getElementById("processing-stage-sub"),
     procDots: [
@@ -623,13 +822,85 @@
     return candidates.find((mime) => window.MediaRecorder.isTypeSupported(mime)) || "";
   }
 
+  function inferProcessingProfile(transcript) {
+    const low = String(transcript || "").trim().toLowerCase();
+    if (!low) return "audio_auto";
+
+    const hasOrderNumbers =
+      /\b\d+(?:\.\d+)?\s*(?:kgs?|kilos?|kilograms?|l|ltr|litre|liter|litres|liters)\b/.test(low) ||
+      /\b\d+\s*(?:dabba|dabbe|dabbon|dibba|dibbe|box|boxes|drum|drums|bag|bags|bora|bori|can|cans|carboy|carboys)\b/.test(low) ||
+      /(?:rate|@|rs\.?|rupees|rupaye|price|bhav)\s*(?:of|is|ka|ke|:)?\s*\d+/.test(low) ||
+      /\b\d+(?:\.\d+)?\s*(?:%|percent|pct)\s*discount\b|\bdiscount\s*\d+/.test(low);
+
+    if (/(?:naya order|new order|fresh order|clear order|reset order|naya bill|new bill)/.test(low)) {
+      return hasOrderNumbers ? "new_order" : "reset";
+    }
+
+    if (
+      /(?:hata do|hatado|hatao|hata de|remove|delete|nikal do|nikaldo|nikalo|nahi chahiye|nhi chahiye|mat bhejo|cancel karo|drop|हटा दो|निकाल दो|नहीं चाहिए)/.test(
+        low
+      )
+    ) {
+      return "remove_item";
+    }
+
+    if (!hasOrderNumbers) {
+      if (
+        /(?:party|parties|customer|customers|buyer|buyers|पार्टी|पार्टियां)/.test(low) &&
+        /(?:kaun|kon|list|batao|dikhao|available|registered|kya|which|what|\?)/.test(low)
+      ) {
+        return "general_inquiry";
+      }
+
+      if (
+        /^(?:hi|hey|hello|namaste|namaskar|नमस्ते|help|madad)[!.?\s]*$/.test(low) ||
+        /(?:kya kar sakte|kaise use|kaise kaam|what can you do|how does this work|क्या कर सकते)/.test(low)
+      ) {
+        return "general_inquiry";
+      }
+
+      const hasRateWord = /(?:rate|price|bhav|daam|kitne ka|kitna ka|रेट|भाव|दाम)/.test(low);
+      const hasCatalogueCue =
+        /(?:catalogue|catalog|कैटलॉग|inventory|available|uplabdh|उपलब्ध|stock|kaun[- ]kaun|kon[- ]kon|kya[- ]kya|कौन[- ]कौन|क्या[- ]क्या|item list|items list|product list|chemical list|naam bata|name bata|नाम बता)/.test(
+          low
+        );
+
+      if (hasCatalogueCue && !(hasRateWord && !/(?:available|uplabdh|उपलब्ध|catalogue|catalog|items|chemicals|products|naam|name)/.test(low))) {
+        return "catalogue_inquiry";
+      }
+
+      if (
+        hasRateWord &&
+        /(?:kya hai|kitne|kitna|batao|bataiye|bata do|what is|how much|list|\?|क्या है|कितने|कितना|बताओ)/.test(low)
+      ) {
+        return "rate_inquiry";
+      }
+    }
+
+    const hasActiveItems = Boolean(
+      state.currentDraft && Array.isArray(state.currentDraft.items) && state.currentDraft.items.length > 0
+    );
+    if (
+      hasActiveItems &&
+      /(?:kar do|kardo|update|change|set|badal|edit|laga do|lagado|standard rate|default rate|normal rate)/.test(low)
+    ) {
+      return "patch_draft";
+    }
+
+    return "new_order";
+  }
+
   function clearProcessingTimers() {
     state.processingTimers.forEach((timerId) => window.clearTimeout(timerId));
     state.processingTimers = [];
   }
 
-  function setProcessingStage(stageIndex) {
-    const stage = PROCESSING_STAGES[stageIndex] || PROCESSING_STAGES[0];
+  function setProcessingStage(stageIndex, profileKey = state.activeProcessingProfile) {
+    const profile = PROCESSING_PROFILES[profileKey] || PROCESSING_PROFILES.audio_auto;
+    const stage = profile.stages[stageIndex] || profile.stages[0];
+    if (el.processingIntentBadge) {
+      el.processingIntentBadge.textContent = profile.badge;
+    }
     if (el.processingStageTitle) {
       el.processingStageTitle.textContent = stage.title;
     }
@@ -643,10 +914,13 @@
     });
   }
 
-  function startProcessingFeedback() {
+  function startProcessingFeedback(profileKey = "audio_auto") {
     clearProcessingTimers();
     state.isProcessingOrder = true;
     state.processingRequestId += 1;
+    const resolvedProfileKey = PROCESSING_PROFILES[profileKey] ? profileKey : "audio_auto";
+    state.activeProcessingProfile = resolvedProfileKey;
+    const profile = PROCESSING_PROFILES[resolvedProfileKey];
     const requestId = state.processingRequestId;
 
     if (el.micBtn) el.micBtn.disabled = true;
@@ -656,7 +930,7 @@
       el.micLabel.textContent = "Processing…";
     }
     if (el.micSublabel && !state.isListening) {
-      el.micSublabel.textContent = "Preparing invoice & dispatch stickers";
+      el.micSublabel.textContent = profile.micSub;
     }
     if (el.ambiguityPills) {
       el.ambiguityPills.querySelectorAll("button").forEach((btn) => {
@@ -668,14 +942,19 @@
       el.processingStepper.classList.remove("hidden");
       animateElement(el.processingStepper, "fade-slide-enter");
     }
-    if (el.invoiceCard) el.invoiceCard.classList.add("is-processing");
-    if (el.stickersCard) el.stickersCard.classList.add("is-processing");
+    if (profile.shimmerCards) {
+      if (el.invoiceCard) el.invoiceCard.classList.add("is-processing");
+      if (el.stickersCard) el.stickersCard.classList.add("is-processing");
+    } else {
+      if (el.invoiceCard) el.invoiceCard.classList.remove("is-processing");
+      if (el.stickersCard) el.stickersCard.classList.remove("is-processing");
+    }
 
-    setProcessingStage(0);
-    PROCESSING_STAGES.slice(1).forEach((stage, offset) => {
+    setProcessingStage(0, resolvedProfileKey);
+    profile.stages.slice(1).forEach((stage, offset) => {
       const timerId = window.setTimeout(() => {
         if (state.isProcessingOrder && state.processingRequestId === requestId) {
-          setProcessingStage(offset + 1);
+          setProcessingStage(offset + 1, resolvedProfileKey);
         }
       }, stage.delayMs);
       state.processingTimers.push(timerId);
@@ -721,8 +1000,8 @@
     }
 
     state.isUploadingAudio = true;
-    const reqId = startProcessingFeedback();
-    el.transcriptText.textContent = "Transcribing & parsing audio with Gemini…";
+    const reqId = startProcessingFeedback("audio_auto");
+    el.transcriptText.textContent = "Transcribing & understanding your voice with Gemini…";
 
     const mime = (blob.type || "audio/webm").toLowerCase();
     const ext = mime.includes("ogg") ? "ogg" : mime.includes("mp4") ? "m4a" : "webm";
@@ -846,7 +1125,7 @@
 
       recorder.start();
       setListeningUi(true);
-      el.transcriptText.textContent = "Recording audio for Gemini AI… speak your chemical order";
+      el.transcriptText.textContent = "Recording audio for Gemini AI… speak an order, edit, or ask about available items";
     } catch (err) {
       state.recordingPendingStart = false;
       state.captureCancelledBeforeStart = false;
@@ -936,7 +1215,7 @@
     recognition.onstart = () => {
       setListeningUi(true);
       if (!state.finalTranscriptBuffer && !state.lastInterimTranscript) {
-        el.transcriptText.textContent = `Listening (${lang})… speak your chemical order`;
+        el.transcriptText.textContent = `Listening (${lang})… speak an order, edit, or ask about available items`;
       }
     };
 
@@ -1058,7 +1337,7 @@
     animateElement(el.transcriptText, "fade-slide-enter");
     el.voiceTextInput.value = trimmed;
 
-    const reqId = startProcessingFeedback();
+    const reqId = startProcessingFeedback(inferProcessingProfile(trimmed));
     try {
       const resp = await fetch("/api/voice/process", {
         method: "POST",
@@ -1090,8 +1369,26 @@
   }
 
   function applyVoiceResponse(data) {
-    state.currentDraft = data.invoice;
-    state.stickers = Array.isArray(data.stickers) ? data.stickers : [];
+    const isReadOnlyInquiry =
+      data.intent === "catalogue_inquiry" ||
+      data.intent === "rate_inquiry" ||
+      data.intent === "general_inquiry";
+    const returnedEmptyDraft =
+      data.invoice &&
+      (!Array.isArray(data.invoice.items) || data.invoice.items.length === 0) &&
+      !data.invoice.party;
+
+    if (isReadOnlyInquiry && !state.currentDraft && returnedEmptyDraft) {
+      state.currentDraft = null;
+      state.stickers = [];
+    } else if (data.intent === "reset" && returnedEmptyDraft) {
+      state.currentDraft = null;
+      state.stickers = [];
+    } else {
+      state.currentDraft = data.invoice;
+      state.stickers = Array.isArray(data.stickers) ? data.stickers : [];
+    }
+
     state.stickerIndex = 0;
     state.stickerSlideDir = "next";
     state.changedFields = Array.isArray(data.changed_fields) ? data.changed_fields : [];
@@ -1099,6 +1396,8 @@
     state.ambiguities = Array.isArray(data.ambiguities) ? data.ambiguities : [];
     state.spokenReply = data.spoken_reply || "";
     state.spokenReplyHi = data.spoken_reply_hi || "";
+    state.lastIntent = data.intent || null;
+    state.thinkingSteps = Array.isArray(data.thinking_steps) ? data.thinking_steps : [];
 
     if (data.engine_mode) {
       updateEnginePill(state.keyConfigured, data.engine_mode);
@@ -1168,6 +1467,8 @@
         state.spokenReply = "Item hata diya hai. Ab bill mein koi item nahi hai.";
       }
 
+      state.lastIntent = changedFieldHint === "items.removed" ? "remove_item" : "patch_draft";
+      state.thinkingSteps = [];
       renderAll();
     } catch (err) {
       showToast(err.message || "Could not recalculate invoice.", "error");
@@ -1228,8 +1529,38 @@
         state.spokenReply
       )}`;
     } else {
-      el.aiReplyText.innerHTML = `<strong class="font-semibold text-primary">Awaaz ChemAI:</strong> Ready for your Hinglish order. Tap the mic, hold Spacebar, type below, or click <em>Try Sample</em>.`;
+      el.aiReplyText.innerHTML = `<strong class="font-semibold text-primary">Awaaz ChemAI:</strong> Ready for your Hinglish order or catalogue question. Tap the mic, hold Spacebar, type below, or click <em>Try Sample</em>.`;
     }
+
+    if (el.aiThinkingTrace && el.aiThinkingStepsList) {
+      if (Array.isArray(state.thinkingSteps) && state.thinkingSteps.length > 0) {
+        const meta = INTENT_META[state.lastIntent] || INTENT_META.new_order;
+        if (el.aiIntentPill) {
+          el.aiIntentPill.textContent = meta.label;
+          el.aiIntentPill.className = `inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-label-sm font-semibold ${meta.pillClass}`;
+        }
+        el.aiThinkingStepsList.innerHTML = state.thinkingSteps
+          .map((step) => {
+            const colonIdx = String(step).indexOf(":");
+            if (colonIdx > 0 && colonIdx <= 12) {
+              const prefix = String(step).slice(0, colonIdx);
+              const body = String(step).slice(colonIdx + 1).trim();
+              return `<li class="thinking-step-item flex items-start gap-2"><span class="thinking-step-tag shrink-0 font-label-sm text-[11px] font-semibold text-primary">${escapeHtml(
+                prefix
+              )}</span><span class="text-on-surface-variant">${escapeHtml(body)}</span></li>`;
+            }
+            return `<li class="thinking-step-item flex items-start gap-2"><span class="text-on-surface-variant">${escapeHtml(
+              step
+            )}</span></li>`;
+          })
+          .join("");
+        el.aiThinkingTrace.classList.remove("hidden");
+      } else {
+        el.aiThinkingStepsList.innerHTML = "";
+        el.aiThinkingTrace.classList.add("hidden");
+      }
+    }
+
     animateElement(el.aiReplyBanner, "fade-slide-enter");
 
     el.ambiguityPills.innerHTML = "";
@@ -1857,6 +2188,8 @@
         state.currentDraft.grand_total
       )}).`;
       state.spokenReplyHi = "";
+      state.lastIntent = null;
+      state.thinkingSteps = [];
       renderAll();
       closeHistoryDrawer();
     } catch (err) {
@@ -1955,6 +2288,8 @@
     state.lastTranscript = "";
     state.spokenReply = "";
     state.spokenReplyHi = "";
+    state.lastIntent = null;
+    state.thinkingSteps = [];
     el.trySampleLabel.textContent = DEMO_SAMPLES[0].label;
     el.transcriptText.textContent = DEFAULT_TRANSCRIPT_HINT;
     el.voiceTextInput.value = "";

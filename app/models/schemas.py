@@ -86,6 +86,17 @@ class VoiceRequest(BaseModel):
     current_draft: InvoiceDraft | None = None
 
 
+IntentType = Literal[
+    "new_order",
+    "patch_draft",
+    "remove_item",
+    "rate_inquiry",
+    "catalogue_inquiry",
+    "general_inquiry",
+    "reset",
+]
+
+
 class VoiceResponse(BaseModel):
     """Structured response returned after voice parsing and billing."""
 
@@ -99,6 +110,8 @@ class VoiceResponse(BaseModel):
     engine_mode: Literal["gemini", "local_fallback"] = "local_fallback"
     fallback_reason: str | None = None
     transcript: str | None = None
+    intent: IntentType = "new_order"
+    thinking_steps: list[str] = Field(default_factory=list)
 
 
 class TTSRequest(BaseModel):

@@ -505,6 +505,22 @@ body.is-splashing .workspace-main {
   box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.34), 0 8px 20px -12px rgba(0, 108, 73, 0.28);
 }
 
+/* Query-specific AI Thinking Trace box */
+.thinking-trace-box {
+  backdrop-filter: blur(4px);
+}
+
+.thinking-step-tag {
+  min-width: 3.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.08rem 0.45rem;
+  border-radius: 9999px;
+  background-color: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
 .speaking-wave {
   display: inline-flex;
   align-items: center;

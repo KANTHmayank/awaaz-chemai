@@ -13,18 +13,31 @@ from pydantic import BaseModel, Field
 from rapidfuzz import fuzz
 
 from app.config import get_gemini_api_key
-from app.models.schemas import InvoiceDraft, OrderItem, Party, VoiceResponse
+from app.models.schemas import IntentType, InvoiceDraft, OrderItem, Party, VoiceResponse
 from app.services.billing import calculate_invoice
 from app.services.parser_base import (
     BaseOrderParser,
+    build_catalogue_inquiry_replies,
+    build_general_help_replies,
     build_item_removal_replies,
+    build_party_inquiry_replies,
     build_rate_inquiry_replies,
     finalize_voice_response,
     load_catalogue,
     load_parties,
     resolve_weight_vs_containers,
 )
-from app.services.parser_local import _CONTAINER_MAP, _match_chemical, LocalHinglishParser
+from app.services.parser_local import (
+    _ALL_CATALOGUE_CUES,
+    _CONTAINER_MAP,
+    _EXAMPLE_CUES,
+    _has_explicit_order_transaction_markers,
+    _match_chemical,
+    LocalHinglishParser,
+    detect_catalogue_inquiry,
+    detect_general_help,
+    detect_party_inquiry,
+)
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -64,7 +77,8 @@ class _GeminiParsedItem(BaseModel):
 
 
 class _GeminiParsedOrder(BaseModel):
-    intent: Literal["new_order", "patch_draft", "remove_item", "rate_inquiry", "reset"] = "new_order"
+    intent: IntentType = "new_order"
+    catalogue_scope: Literal["all", "filtered"] = "all"
     party_name: str | None = None
     party_city: str | None = None
     party_state: str | None = None
@@ -75,6 +89,7 @@ class _GeminiParsedOrder(BaseModel):
     items: list[_GeminiParsedItem] = Field(default_factory=list)
     spoken_reply: str | None = None
     spoken_reply_hi: str | None = None
+    thinking_steps: list[str] = Field(default_factory=list)
 
 
 class _GeminiParsedAudioOrder(_GeminiParsedOrder):
@@ -201,7 +216,7 @@ class GeminiOrderParser(BaseOrderParser):
             "Rules:\n"
             f"{audio_rules}"
             "1. Map spoken products strictly to exact Catalogue names (handle Hindi/English spellings and STT homophones like "
-            "'एंटीस्केलेंट' -> 'Antiscalant', 'पॉलीइलेक्ट्रोलाइट' -> 'Polyelectrolyte', 'हाइड्रोजन पेरोक्साइड' -> 'Hydrogen Peroxide', "
+            "'एंटीस्केलेंट' / 'anti-skillet' / 'anti skillet' / 'antiscalent' -> 'Antiscalant', 'पॉलीइलेक्ट्रोलाइट' -> 'Polyelectrolyte', 'हाइड्रोजन पेरोक्साइड' -> 'Hydrogen Peroxide', "
             "'indian 7002' / 'indian-7002' -> 'Hindion-7002', 'indian 7020' / 'indian-7020' -> 'Hindion-7020').\n"
             "2. If 'Hindion' or 'Indian' is mentioned without 7002 or 7020, pick Hindion-7002, set is_ambiguous=true, "
             "and candidates=['Hindion-7002', 'Hindion-7020'].\n"
@@ -216,13 +231,21 @@ class GeminiOrderParser(BaseOrderParser):
             "6. If pack_size or container_type is omitted, leave null so catalogue defaults apply. "
             "If rate is NOT spoken, leave rate=null and use_default_rate=false, apply_default_rate=false. "
             "ONLY set use_default_rate=true or apply_default_rate=true when the user explicitly asks for 'standard rate', 'default rate', or 'normal rate'.\n"
-            "7. Intents:\n"
+            "7. Intents (choose carefully — NEVER turn a question into an order):\n"
+            "   - 'catalogue_inquiry': user asks what items/chemicals/products are available, asks for item names, stock, or catalogue "
+            "(e.g. 'mere paas kaun-kaun se items available hain?', 'mujhe naam batao kaun-kaun se items available hain', 'catalogue dikhao', "
+            "'kya kya chemicals hain?', 'Hindion ke kaun se variants available hain?', 'kya Polyelectrolyte available hai?'). "
+            "NEVER modify Current Draft or create an order for this intent! "
+            "Set catalogue_scope='all' and items=[] when the user asks for all available items — EVEN IF they mention examples like "
+            "'jaise Hindion ka ho gaya, antiscalant ka ho gaya'. "
+            "ONLY set catalogue_scope='filtered' and put the specific product(s) in `items` when they ask strictly about one chemical or family (e.g. 'Hindion ke kaun se items hain?' or 'kya Polyelectrolyte available hai?').\n"
             "   - 'rate_inquiry': user asks a price/rate question (e.g. 'Polyelectrolyte ka rate kya hai?', 'Antiscalant kitne ka hai?', 'Hindion-7002 ka price batao'). Put the inquired product(s) in `items` and NEVER modify Current Draft.\n"
+            "   - 'general_inquiry': greetings ('hello', 'namaste'), help/capability questions ('tum kya kar sakte ho?'), registered party list questions ('kaun-kaun si parties hain?'), or any general non-order question. NEVER modify Current Draft; provide concise, grounded `spoken_reply` (Hinglish) and `spoken_reply_hi` (Devanagari Hindi) and 2-3 short Hinglish `thinking_steps` ('Samjha: ...', 'Action: ...', 'Jawaab: ...').\n"
             "   - 'remove_item': user asks to remove/delete items from Current Draft (e.g. 'Polyelectrolyte hata do', 'Antiscalant remove kar do', 'Hindion-7002 delete karo', 'Polyelectrolyte nahi chahiye'). Put exact product names in `remove_items`.\n"
             "   - 'patch_draft': single-field edits, ambiguity clarifications, applying standard rate, or adding items to Current Draft.\n"
             "   - 'reset': clear/new empty order.\n"
-            "   - 'new_order': a new party or full fresh order is spoken.\n"
-            "8. Leave spoken_reply and spoken_reply_hi null so deterministic server billing templates generate exact numbers.\n"
+            "   - 'new_order': ONLY when the user explicitly places a fresh order or dictates items to bill.\n"
+            "8. For 'new_order', 'patch_draft', 'remove_item', 'rate_inquiry', 'catalogue_inquiry', and 'reset', leave spoken_reply, spoken_reply_hi, and thinking_steps empty/null so deterministic server templates generate exact numbers and catalogue details. Only populate them for 'general_inquiry'.\n"
             f"{input_line}"
         )
 
@@ -367,8 +390,127 @@ class GeminiOrderParser(BaseOrderParser):
         parties = load_parties()
         raw_text = (source_transcript or transcript or "").strip().lower()
 
+        def _existing_ambiguities(draft_obj: InvoiceDraft) -> list[dict[str, Any]]:
+            return [
+                {
+                    "field": f"items[{idx}].product_name",
+                    "selected": item.product_name,
+                    "candidates": item.candidates,
+                    "message": f"Did you mean {' or '.join(item.candidates)}?",
+                }
+                for idx, item in enumerate(draft_obj.items)
+                if item.is_ambiguous
+            ]
+
+        # 0. Safety Guard: if Gemini misclassified an obvious catalogue/party/help question as an order,
+        # reroute non-destructively so we never fabricate an order out of a question.
+        effective_intent: IntentType = parsed.intent
+        guard_cat_filtered = parsed.catalogue_scope == "filtered"
+        guard_cat_items: list[dict[str, Any]] | None = None
+        party_spoken_in_text = bool(
+            parsed.party_name and parsed.party_name.strip().lower() in raw_text
+        )
+        if (
+            raw_text
+            and effective_intent in ("new_order", "patch_draft")
+            and not _has_explicit_order_transaction_markers(raw_text)
+            and not party_spoken_in_text
+            and parsed.discount_percent is None
+            and not parsed.apply_default_rate
+        ):
+            is_cat_q, det_filtered, det_items = detect_catalogue_inquiry(raw_text, catalogue)
+            if is_cat_q:
+                effective_intent = "catalogue_inquiry"
+                guard_cat_filtered = det_filtered
+                guard_cat_items = det_items
+            elif detect_party_inquiry(raw_text) or detect_general_help(raw_text):
+                effective_intent = "general_inquiry"
+
+        # 0a. Non-destructive Catalogue / Available Items Inquiry (never mutates current_draft).
+        if effective_intent == "catalogue_inquiry":
+            unchanged_draft = current_draft.model_copy(deep=True) if current_draft else InvoiceDraft()
+            is_filtered = guard_cat_filtered
+            if raw_text and (
+                any(cue in raw_text for cue in _EXAMPLE_CUES)
+                or any(cue in raw_text for cue in _ALL_CATALOGUE_CUES)
+            ):
+                is_filtered = False
+
+            inquired_cats: list[dict[str, Any]] = []
+            if is_filtered:
+                if guard_cat_items is not None:
+                    inquired_cats = list(guard_cat_items)
+                else:
+                    seen: set[str] = set()
+                    for item_data in parsed.items:
+                        cat, is_ambig, cands = self._resolve_catalogue_entry(
+                            item_data.product_name,
+                            catalogue,
+                        )
+                        if cat is None:
+                            continue
+                        if (is_ambig or item_data.is_ambiguous) and (cands or item_data.candidates):
+                            for cand_name in (cands or item_data.candidates):
+                                c_item = cat_by_exact.get(cand_name)
+                                if c_item and c_item["name"] not in seen:
+                                    inquired_cats.append(c_item)
+                                    seen.add(c_item["name"])
+                        elif cat["name"] not in seen:
+                            inquired_cats.append(cat)
+                            seen.add(cat["name"])
+                    if not inquired_cats and raw_text:
+                        _, det_filtered, det_items = detect_catalogue_inquiry(raw_text, catalogue)
+                        if det_filtered:
+                            inquired_cats = det_items
+                        else:
+                            is_filtered = False
+
+            reply_en, reply_hi = build_catalogue_inquiry_replies(
+                inquired_cats if is_filtered else None,
+                is_filtered=is_filtered,
+            )
+            return finalize_voice_response(
+                unchanged_draft,
+                changed_fields=[],
+                ambiguities=_existing_ambiguities(unchanged_draft),
+                engine_mode="gemini",
+                spoken_reply=reply_en,
+                spoken_reply_hi=reply_hi,
+                transcript=transcript,
+                is_edit=False,
+                intent="catalogue_inquiry",
+                inquired_names=[c["name"] for c in inquired_cats] if is_filtered else [],
+                is_filtered_catalogue=is_filtered,
+            )
+
+        # 0b. Non-destructive General / Party / Help Inquiry (never mutates current_draft).
+        if effective_intent == "general_inquiry":
+            unchanged_draft = current_draft.model_copy(deep=True) if current_draft else InvoiceDraft()
+            is_party_q = bool(raw_text and detect_party_inquiry(raw_text))
+            if is_party_q:
+                reply_en, reply_hi = build_party_inquiry_replies(parties)
+                custom_steps = None
+            else:
+                default_en, default_hi = build_general_help_replies()
+                reply_en = (parsed.spoken_reply or "").strip() or default_en
+                reply_hi = (parsed.spoken_reply_hi or "").strip() or default_hi
+                custom_steps = [s.strip() for s in parsed.thinking_steps if s and s.strip()] or None
+            return finalize_voice_response(
+                unchanged_draft,
+                changed_fields=[],
+                ambiguities=_existing_ambiguities(unchanged_draft),
+                engine_mode="gemini",
+                spoken_reply=reply_en,
+                spoken_reply_hi=reply_hi,
+                transcript=transcript,
+                is_edit=False,
+                intent="general_inquiry",
+                thinking_steps=custom_steps,
+                is_party_inquiry=is_party_q,
+            )
+
         # 1. Non-destructive Rate Inquiry (never mutates current_draft).
-        if parsed.intent == "rate_inquiry":
+        if effective_intent == "rate_inquiry":
             unchanged_draft = current_draft.model_copy(deep=True) if current_draft else InvoiceDraft()
             inquired_cats: list[dict[str, Any]] = []
             seen: set[str] = set()
@@ -394,25 +536,17 @@ class GeminiOrderParser(BaseOrderParser):
                         inquired_cats.append(cat)
 
             reply_en, reply_hi = build_rate_inquiry_replies(inquired_cats)
-            existing_ambiguities = [
-                {
-                    "field": f"items[{idx}].product_name",
-                    "selected": item.product_name,
-                    "candidates": item.candidates,
-                    "message": f"Did you mean {' or '.join(item.candidates)}?",
-                }
-                for idx, item in enumerate(unchanged_draft.items)
-                if item.is_ambiguous
-            ]
             return finalize_voice_response(
                 unchanged_draft,
                 changed_fields=[],
-                ambiguities=existing_ambiguities,
+                ambiguities=_existing_ambiguities(unchanged_draft),
                 engine_mode="gemini",
                 spoken_reply=reply_en,
                 spoken_reply_hi=reply_hi,
                 transcript=transcript,
                 is_edit=False,
+                intent="rate_inquiry",
+                inquired_names=[c["name"] for c in inquired_cats],
             )
 
         # 2. Voice Item Removal.
@@ -475,6 +609,8 @@ class GeminiOrderParser(BaseOrderParser):
                     spoken_reply_hi=reply_hi,
                     transcript=transcript,
                     is_edit=bool(removed_names),
+                    intent="remove_item",
+                    removed_names=removed_names,
                 )
         elif parsed.intent == "reset":
             draft = InvoiceDraft()
@@ -648,13 +784,28 @@ class GeminiOrderParser(BaseOrderParser):
             if item.is_ambiguous
         ]
 
+        is_pure_reset = effective_intent == "reset" and not draft.items and draft.party is None
+        resolved_intent: IntentType = (
+            "reset"
+            if is_pure_reset
+            else ("patch_draft" if is_edit else "new_order")
+        )
         return finalize_voice_response(
             draft,
             changed_fields=changed_fields,
             ambiguities=ambiguities,
             engine_mode="gemini",
-            spoken_reply=parsed.spoken_reply,
-            spoken_reply_hi=parsed.spoken_reply_hi,
+            spoken_reply=(
+                "Draft clear kar diya hai. Naya order bol sakte hain ya available items pooch sakte hain."
+                if is_pure_reset
+                else parsed.spoken_reply
+            ),
+            spoken_reply_hi=(
+                "ड्राफ्ट क्लियर कर दिया है। नया ऑर्डर बोल सकते हैं या उपलब्ध आइटम पूछ सकते हैं।"
+                if is_pure_reset
+                else parsed.spoken_reply_hi
+            ),
             transcript=transcript,
             is_edit=is_edit,
+            intent=resolved_intent,
         )

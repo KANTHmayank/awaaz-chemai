@@ -9,7 +9,7 @@ from functools import lru_cache
 from typing import Any, Literal
 
 from app.config import DATA_DIR
-from app.models.schemas import InvoiceDraft, VoiceResponse
+from app.models.schemas import IntentType, InvoiceDraft, VoiceResponse
 from app.services.billing import calculate_invoice, get_missing_rate_products
 from app.services.stickers import generate_stickers
 
@@ -144,6 +144,264 @@ def build_rate_inquiry_replies(cat_items: list[dict[str, Any]]) -> tuple[str, st
         f"{' aur '.join(parts_en)}. Kaunsa add karoon?",
         f"{' और '.join(parts_hi)}। कौनसा जोड़ूं?",
     )
+
+
+def _join_natural(items: list[str], conj: str) -> str:
+    if not items:
+        return ""
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return f"{items[0]} {conj} {items[1]}"
+    return f"{', '.join(items[:-1])}, {conj} {items[-1]}"
+
+
+def build_catalogue_inquiry_replies(
+    cat_items: list[dict[str, Any]] | None = None,
+    *,
+    is_filtered: bool = False,
+) -> tuple[str, str]:
+    """Build non-destructive Hinglish and Hindi replies listing available catalogue items."""
+    full_catalogue = load_catalogue()
+
+    def _fmt_en(item: dict[str, Any]) -> str:
+        pack_str = f"{float(item['pack_size']):g}"
+        unit = str(item["unit"])
+        container = str(item["container_type"])
+        rate = item.get("default_rate")
+        if rate is not None:
+            return f"{item['name']} ({pack_str} {unit} {container}, ₹{_format_rate_str(rate)}/{unit})"
+        return f"{item['name']} ({pack_str} {unit} {container})"
+
+    def _fmt_hi(item: dict[str, Any]) -> str:
+        pack_str = f"{float(item['pack_size']):g}"
+        unit_hi = _unit_hi(str(item["unit"]))
+        container = str(item["container_type"])
+        rate = item.get("default_rate")
+        if rate is not None:
+            return f"{item['name']} ({pack_str} {unit_hi} {container}, {_format_rate_str(rate)} रुपये)"
+        return f"{item['name']} ({pack_str} {unit_hi} {container})"
+
+    if is_filtered and cat_items:
+        if len(cat_items) == 1:
+            item = cat_items[0]
+            pack_str = f"{float(item['pack_size']):g}"
+            unit = str(item["unit"])
+            unit_hi = _unit_hi(unit)
+            container = str(item["container_type"])
+            rate = item.get("default_rate")
+            if rate is not None:
+                rate_str = _format_rate_str(rate)
+                return (
+                    f"Haan, {item['name']} available hai ({pack_str} {unit} {container}, "
+                    f"standard rate ₹{rate_str}/{unit}). Kya ise order mein add karoon?",
+                    f"जी हाँ, {item['name']} उपलब्ध है ({pack_str} {unit_hi} {container}, "
+                    f"स्टैंडर्ड रेट {rate_str} रुपये प्रति {unit_hi})। क्या इसे ऑर्डर में जोड़ूं?",
+                )
+            return (
+                f"Haan, {item['name']} available hai ({pack_str} {unit} {container}). Kya ise order mein add karoon?",
+                f"जी हाँ, {item['name']} उपलब्ध है ({pack_str} {unit_hi} {container})। क्या इसे ऑर्डर में जोड़ूं?",
+            )
+
+        en_list = _join_natural([_fmt_en(it) for it in cat_items], "aur")
+        hi_list = _join_natural([_fmt_hi(it) for it in cat_items], "और")
+        return (
+            f"Haan, ye {len(cat_items)} items available hain: {en_list}. Kaunsa order mein add karoon?",
+            f"जी हाँ, ये {len(cat_items)} आइटम उपलब्ध हैं: {hi_list}। कौनसा ऑर्डर में जोड़ूं?",
+        )
+
+    all_en = _join_natural([_fmt_en(it) for it in full_catalogue], "aur")
+    all_hi = _join_natural([_fmt_hi(it) for it in full_catalogue], "और")
+
+    if is_filtered and not cat_items:
+        return (
+            f"Wo item abhi catalogue mein nahi mila. Hamare paas ye {len(full_catalogue)} chemicals available hain: "
+            f"{all_en}. Inmein se kaunsa order karna hai?",
+            f"वह आइटम अभी कैटलॉग में नहीं मिला। हमारे पास ये {len(full_catalogue)} केमिकल उपलब्ध हैं: "
+            f"{all_hi}। इनमें से कौनसा ऑर्डर करना है?",
+        )
+
+    return (
+        f"Hamare paas {len(full_catalogue)} chemicals available hain: {all_en}. Kaunsa item order karna hai?",
+        f"हमारे पास {len(full_catalogue)} केमिकल उपलब्ध हैं: {all_hi}। कौनसा आइटम ऑर्डर में जोड़ना है?",
+    )
+
+
+def build_party_inquiry_replies(
+    parties: list[dict[str, Any]] | None = None,
+) -> tuple[str, str]:
+    """Build non-destructive Hinglish and Hindi replies listing saved B2B parties."""
+    party_list = parties if parties is not None else load_parties()
+    en_parts = [
+        f"{p['name']} ({p['city']}, {p['state']})" if p.get("city") else p["name"]
+        for p in party_list
+    ]
+    hi_parts = [
+        f"{p['name']} ({p['city']})" if p.get("city") else p["name"]
+        for p in party_list
+    ]
+    return (
+        f"Registered B2B parties ({len(party_list)}): {_join_natural(en_parts, 'aur')}. "
+        "Kisi bhi nayi party ka naam bhi bol sakte hain.",
+        f"रजिस्टर्ड बी-टू-बी पार्टियां ({len(party_list)}) हैं: {_join_natural(hi_parts, 'और')}। "
+        "आप किसी भी नई पार्टी का नाम भी बोल सकते हैं।",
+    )
+
+
+def build_general_help_replies() -> tuple[str, str]:
+    """Build helpful non-destructive Hinglish and Hindi guidance reply."""
+    return (
+        "Main Awaaz ChemAI hoon. Aap mujhse available chemicals ya rates pooch sakte hain, "
+        "naya GST order bana sakte hain, ya active bill mein rate, quantity, discount edit ya item remove kar sakte hain.",
+        "मैं आवाज़ केम एआई हूँ। आप मुझसे उपलब्ध केमिकल या रेट पूछ सकते हैं, "
+        "नया जीएसटी ऑर्डर बना सकते हैं, या बिल में रेट, क्वांटिटी, डिस्काउंट बदल या आइटम हटा सकते हैं।",
+    )
+
+
+def build_thinking_steps(
+    intent: IntentType,
+    invoice: InvoiceDraft,
+    *,
+    missing_names: list[str] | None = None,
+    ambiguities: list[dict[str, Any]] | None = None,
+    changed_fields: list[str] | None = None,
+    sticker_count: int = 0,
+    inquired_names: list[str] | None = None,
+    removed_names: list[str] | None = None,
+    is_filtered_catalogue: bool = False,
+    is_party_inquiry: bool = False,
+) -> list[str]:
+    """Generate concise, query-accurate reasoning steps shown in the UI."""
+    resolved_missing = missing_names or []
+    resolved_ambig = ambiguities or []
+    resolved_changed = changed_fields or []
+    resolved_inquired = inquired_names or []
+    resolved_removed = removed_names or []
+    gst_label = "IGST 18%" if invoice.gst_mode == "IGST" else "CGST 9% + SGST 9%"
+
+    if intent == "catalogue_inquiry":
+        if is_filtered_catalogue and resolved_inquired:
+            names_str = ", ".join(resolved_inquired)
+            return [
+                f"Samjha: Aap {names_str} ki availability pooch rahe hain (bill mein koi change nahi).",
+                f"Action: Master catalogue mein {len(resolved_inquired)} matching chemical(s), pack size aur standard rate check kiye.",
+                "Jawaab: Matching available items ke naam aur details bata rahe hain.",
+            ]
+        if is_filtered_catalogue and not resolved_inquired:
+            return [
+                "Samjha: Aap kisi specific chemical ki availability pooch rahe hain (bill mein koi change nahi).",
+                f"Action: Master catalogue check kiya — exact match nahi mila, sabhi {len(load_catalogue())} available items nikale.",
+                "Jawaab: Catalogue mein available sabhi chemicals ke naam bata rahe hain.",
+            ]
+        return [
+            "Samjha: Aap available chemicals ke naam aur catalogue list pooch rahe hain (bill mein koi change nahi).",
+            f"Action: Master catalogue se sabhi {len(load_catalogue())} chemicals, pack sizes aur standard rates nikale.",
+            "Jawaab: Sabhi available items ki list Hindi aur text mein bata rahe hain.",
+        ]
+
+    if intent == "rate_inquiry":
+        if resolved_inquired:
+            names_str = ", ".join(resolved_inquired)
+            return [
+                f"Samjha: Aap {names_str} ka standard rate pooch rahe hain (active bill unchanged).",
+                "Action: Master catalogue se exact standard rate aur pack details check kiye.",
+                "Jawaab: Standard rate batakar pooch rahe hain ki ise bill mein add karna hai ya nahi.",
+            ]
+        return [
+            "Samjha: Aap catalogue ki standard rate list pooch rahe hain (active bill unchanged).",
+            f"Action: Master catalogue se sabhi {len(load_catalogue())} chemicals ke standard rates nikale.",
+            "Jawaab: Sabhi items ke standard rates bata rahe hain.",
+        ]
+
+    if intent == "general_inquiry":
+        if is_party_inquiry:
+            return [
+                "Samjha: Aap registered B2B parties ki list pooch rahe hain (bill unchanged).",
+                f"Action: Master data se {len(load_parties())} known parties aur unki state details nikali.",
+                "Jawaab: Registered parties ki list bata rahe hain.",
+            ]
+        return [
+            "Samjha: Ye ek general sawaal hai, order command nahi (bill mein koi change nahi).",
+            "Action: Catalogue aur app capabilities ke hisaab se sahi jaankari nikali.",
+            "Jawaab: Seedha jawaab text aur voice mein de rahe hain.",
+        ]
+
+    if intent == "remove_item":
+        if resolved_removed:
+            removed_str = ", ".join(resolved_removed)
+            return [
+                f"Samjha: Active bill se {removed_str} hatana hai.",
+                f"Action: Item hata kar {gst_label} aur {sticker_count} dispatch stickers recalculate kiye.",
+                (
+                    f"Jawaab: Removal confirm karke naya total ₹{invoice.grand_total:,.2f} bata rahe hain."
+                    if invoice.items
+                    else "Jawaab: Confirm kar rahe hain ki item hat gaya hai aur bill ab khali hai."
+                ),
+            ]
+        return [
+            "Samjha: Aap active bill se item hatana chahte hain.",
+            "Action: Active bill check kiya — matching item bill mein nahi mila.",
+            "Jawaab: Inform kar rahe hain ki wo item abhi bill mein nahi hai.",
+        ]
+
+    if intent == "reset":
+        return [
+            "Samjha: Aap current draft clear karke naya bill shuru karna chahte hain.",
+            "Action: Active invoice draft aur dispatch stickers reset kar diye.",
+            "Jawaab: Naya blank draft ready hai.",
+        ]
+
+    if intent == "patch_draft":
+        change_labels: list[str] = []
+        if "party" in resolved_changed:
+            change_labels.append("party")
+        if "discount_percent" in resolved_changed:
+            change_labels.append("discount")
+        if any(".rate" in f for f in resolved_changed):
+            change_labels.append("rate")
+        if any(".quantity" in f or ".pack_size" in f for f in resolved_changed):
+            change_labels.append("quantity/pack")
+        if any(".product_name" in f for f in resolved_changed):
+            change_labels.append("product variant")
+        if any(f.startswith("items[") and "." not in f for f in resolved_changed):
+            change_labels.append("items")
+        change_desc = _join_natural(change_labels, "aur") if change_labels else "draft details"
+
+        if resolved_ambig:
+            answer_step = "Jawaab: Ambiguous chemical variant confirm karne ke liye pooch rahe hain."
+        elif resolved_missing:
+            answer_step = f"Jawaab: {', '.join(resolved_missing)} ka rate missing hai — standard rate hint ke saath pooch rahe hain."
+        else:
+            answer_step = f"Jawaab: Update confirm karke naya grand total ₹{invoice.grand_total:,.2f} bata rahe hain."
+
+        return [
+            f"Samjha: Active bill mein {change_desc} update karna hai.",
+            f"Action: Draft update karke {gst_label} aur {sticker_count} dispatch stickers recalculate kiye.",
+            answer_step,
+        ]
+
+    # Default: new_order
+    if not invoice.items:
+        return [
+            "Samjha: Input mein koi clear chemical item ya quantity nahi mili.",
+            "Action: Koi fake order nahi banaya gaya; draft safe rakha hai.",
+            "Jawaab: Chemical name aur quantity dubara bolne ya available items poochne ko keh rahe hain.",
+        ]
+
+    party_label = invoice.party.name if invoice.party else "unassigned party"
+    item_word = "item" if len(invoice.items) == 1 else "items"
+    if resolved_ambig:
+        answer_step = "Jawaab: Variant ambiguity clear karne ke liye options dikha aur pooch rahe hain."
+    elif resolved_missing:
+        answer_step = f"Jawaab: {', '.join(resolved_missing)} ka rate pooch rahe hain (standard rate hint ke saath)."
+    else:
+        answer_step = f"Jawaab: ₹{invoice.grand_total:,.2f} ka bill aur {sticker_count} stickers ready — confirmation pooch rahe hain."
+
+    return [
+        f"Samjha: {party_label} ke liye naya order ({len(invoice.items)} {item_word}).",
+        f"Action: Deterministic {gst_label} totals aur {sticker_count} dispatch stickers calculate kiye.",
+        answer_step,
+    ]
 
 
 def build_item_removal_replies(
@@ -296,6 +554,12 @@ def finalize_voice_response(
     fallback_reason: str | None = None,
     transcript: str | None = None,
     is_edit: bool = False,
+    intent: IntentType | None = None,
+    thinking_steps: list[str] | None = None,
+    inquired_names: list[str] | None = None,
+    removed_names: list[str] | None = None,
+    is_filtered_catalogue: bool = False,
+    is_party_inquiry: bool = False,
 ) -> VoiceResponse:
     """Deterministically calculate billing & stickers and build VoiceResponse."""
     recalculated = calculate_invoice(draft)
@@ -311,6 +575,7 @@ def finalize_voice_response(
     missing_names = get_missing_rate_products(recalculated)
     resolved_ambiguities = ambiguities or []
     resolved_changed = changed_fields or []
+    resolved_intent: IntentType = intent or ("patch_draft" if is_edit else "new_order")
 
     reply = spoken_reply or build_spoken_reply(
         recalculated,
@@ -327,6 +592,22 @@ def finalize_voice_response(
         sticker_count=len(stickers),
         is_edit=is_edit,
     )
+    resolved_thinking = (
+        thinking_steps
+        if thinking_steps
+        else build_thinking_steps(
+            resolved_intent,
+            recalculated,
+            missing_names=missing_names,
+            ambiguities=resolved_ambiguities,
+            changed_fields=resolved_changed,
+            sticker_count=len(stickers),
+            inquired_names=inquired_names,
+            removed_names=removed_names,
+            is_filtered_catalogue=is_filtered_catalogue,
+            is_party_inquiry=is_party_inquiry,
+        )
+    )
 
     return VoiceResponse(
         invoice=recalculated,
@@ -339,6 +620,8 @@ def finalize_voice_response(
         engine_mode=engine_mode,
         fallback_reason=fallback_reason,
         transcript=transcript,
+        intent=resolved_intent,
+        thinking_steps=resolved_thinking,
     )
 
 

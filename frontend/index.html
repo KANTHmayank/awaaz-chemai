@@ -219,7 +219,7 @@
                 <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">graphic_eq</span>
                 <div class="flex-1 min-w-0">
                   <p id="transcript-text" class="font-body-lg text-body-lg text-on-surface leading-relaxed font-normal">
-                    Say or type an order, e.g. “Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180…”
+                    Say or type an order or question, e.g. “Kaun-kaun se items available hain?” or “Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180…”
                   </p>
                 </div>
               </div>
@@ -260,29 +260,34 @@
                 id="voice-text-input"
                 type="text"
                 autocomplete="off"
-                placeholder="Type or edit Hinglish command &amp; press Enter (e.g. Hindion-7002 ka rate 220 kar do)…"
+                placeholder="Order bolein ya poochein (e.g. 'Kaun-kaun se items available hain?' ya 'Hindion-7002 ka rate 220 kar do')…"
                 class="flex-1 bg-surface-container-lowest border border-outline-variant/70 focus:border-primary focus:ring-2 focus:ring-primary-container/25 rounded-lg px-3.5 py-2 text-body-sm text-on-surface placeholder:text-tertiary/70 outline-none transition-all"
               />
               <button id="voice-submit-btn" type="submit" class="interactive-btn px-4 py-2 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-sm text-label-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 shrink-0">
                 <span class="material-symbols-outlined text-[16px]">send</span>
-                <span>Process Order</span>
+                <span>Send</span>
               </button>
             </form>
           </div>
         </div>
 
-        <!-- Multi-Stage Order Processing Stepper (shown immediately on speech/submit end) -->
+        <!-- Intent-Aware Processing Stepper (shown immediately on speech/submit end) -->
         <div id="processing-stepper" class="hidden mt-4 rounded-xl border border-primary/25 bg-emerald-50/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="status" aria-live="polite">
           <div class="flex items-center gap-3 min-w-0">
             <div class="proc-spinner-wrap shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-lowest border border-primary/25 shadow-sm">
               <span class="proc-spinner" aria-hidden="true"></span>
             </div>
             <div class="min-w-0">
-              <div id="processing-stage-title" class="font-label-md text-label-md font-semibold text-on-surface truncate">
-                Order samajh rahe hain...
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="processing-intent-badge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-lowest border border-primary/25 text-primary font-label-sm text-[11px] font-semibold">
+                  Analyzing
+                </span>
+                <div id="processing-stage-title" class="font-label-md text-label-md font-semibold text-on-surface truncate">
+                  Aapka input samajh rahe hain...
+                </div>
               </div>
-              <div id="processing-stage-sub" class="font-body-sm text-[12px] text-tertiary truncate">
-                Processing your voice input
+              <div id="processing-stage-sub" class="font-body-sm text-[12px] text-tertiary truncate mt-0.5">
+                Understanding your voice or text query
               </div>
             </div>
           </div>
@@ -301,27 +306,43 @@
           </div>
         </div>
 
-        <!-- AI Spoken Reply & Ambiguity Choice Strip -->
-        <div id="ai-reply-banner" class="mt-4 bg-secondary-fixed/40 border border-primary/20 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-shadow">
-          <div class="flex items-start sm:items-center gap-3 min-w-0">
-            <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5 sm:mt-0">auto_awesome</span>
-            <p id="ai-reply-text" class="font-body-md text-body-md text-on-secondary-fixed font-medium">
-              <strong class="font-semibold text-primary">Awaaz ChemAI:</strong> Ready for your Hinglish order. Tap the mic, type below, or click <em>Try Sample</em>.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <span id="speaking-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-primary/30 text-primary font-label-sm text-label-sm font-semibold shadow-sm" aria-live="polite">
-              <span class="speaking-wave" aria-hidden="true">
-                <span class="speaking-bar"></span>
-                <span class="speaking-bar"></span>
-                <span class="speaking-bar"></span>
-                <span class="speaking-bar"></span>
+        <!-- AI Spoken Reply, Dynamic Thinking Trace & Ambiguity Choice Strip -->
+        <div id="ai-reply-banner" class="mt-4 bg-secondary-fixed/40 border border-primary/20 rounded-xl px-4 py-3 flex flex-col gap-2.5 transition-shadow">
+          <!-- Query-Specific Thinking Trace (shows what AI understood & what action it took) -->
+          <div id="ai-thinking-trace" class="hidden thinking-trace-box rounded-lg bg-surface-container-lowest/80 border border-outline-variant/50 px-3 py-2 flex flex-col gap-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1 text-[11px] font-label-sm font-semibold uppercase tracking-wider text-tertiary">
+                <span class="material-symbols-outlined text-[15px] text-primary">psychology</span>
+                <span>AI Thought Process</span>
               </span>
-              <span>Speaking...</span>
-            </span>
-            <div id="ambiguity-bar" class="hidden flex flex-wrap items-center gap-2 shrink-0">
-              <span class="font-label-sm text-label-sm text-amber-900 font-semibold">Choose variant:</span>
-              <div id="ambiguity-pills" class="flex flex-wrap items-center gap-2"></div>
+              <span id="ai-intent-pill" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-label-sm font-semibold bg-emerald-50 border border-emerald-200 text-emerald-900">
+                GST Order
+              </span>
+            </div>
+            <ul id="ai-thinking-steps-list" class="flex flex-col gap-1 text-[12px] leading-snug text-on-surface-variant"></ul>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5 sm:mt-0">auto_awesome</span>
+              <p id="ai-reply-text" class="font-body-md text-body-md text-on-secondary-fixed font-medium">
+                <strong class="font-semibold text-primary">Awaaz ChemAI:</strong> Ready for your Hinglish order or catalogue question. Tap the mic, type below, or click <em>Try Sample</em>.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <span id="speaking-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-primary/30 text-primary font-label-sm text-label-sm font-semibold shadow-sm" aria-live="polite">
+                <span class="speaking-wave" aria-hidden="true">
+                  <span class="speaking-bar"></span>
+                  <span class="speaking-bar"></span>
+                  <span class="speaking-bar"></span>
+                  <span class="speaking-bar"></span>
+                </span>
+                <span>Speaking...</span>
+              </span>
+              <div id="ambiguity-bar" class="hidden flex flex-wrap items-center gap-2 shrink-0">
+                <span class="font-label-sm text-label-sm text-amber-900 font-semibold">Choose variant:</span>
+                <div id="ambiguity-pills" class="flex flex-wrap items-center gap-2"></div>
+              </div>
             </div>
           </div>
         </div>
