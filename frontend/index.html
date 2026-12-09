@@ -345,6 +345,28 @@
               </div>
             </div>
           </div>
+
+          <!-- Quick PDF & WhatsApp Actions shown immediately when an order is confirmed via voice -->
+          <div id="confirmed-actions-bar" class="hidden pt-2 border-t border-primary/15 flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[12px] font-label-sm font-semibold text-primary">
+              <span class="material-symbols-outlined text-[16px]">verified</span>
+              <span>Confirmed &amp; Saved to History — Ready for Export</span>
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="confirmed-download-invoice-btn" type="button" class="interactive-btn px-3 py-1.5 rounded-lg bg-inverse-surface hover:bg-on-surface text-on-primary font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
+                <span>Download Invoice PDF</span>
+              </button>
+              <button id="confirmed-download-stickers-btn" type="button" class="interactive-btn px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px]">download</span>
+                <span>Download Stickers PDF</span>
+              </button>
+              <button id="confirmed-share-wa-btn" type="button" class="interactive-btn px-3 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-outline-variant/60 font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[15px] text-primary">share</span>
+                <span>WhatsApp</span>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 

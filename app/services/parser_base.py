@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from abc import ABC, abstractmethod
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
@@ -11,7 +12,10 @@ from typing import Any, Literal
 from app.config import DATA_DIR
 from app.models.schemas import IntentType, InvoiceDraft, VoiceResponse
 from app.services.billing import calculate_invoice, get_missing_rate_products
+from app.services.history_db import save_invoice
 from app.services.stickers import generate_stickers
+
+logger = logging.getLogger("uvicorn.error")
 
 SAMPLE_COMMANDS: list[dict[str, str]] = [
     {
@@ -351,6 +355,32 @@ def build_thinking_steps(
             "Jawaab: Naya blank draft ready hai.",
         ]
 
+    if intent == "confirm_order":
+        if not invoice.items:
+            return [
+                "Samjha: Aap order confirm karna chahte hain.",
+                "Action: Active draft check kiya — abhi bill mein koi item nahi hai.",
+                "Jawaab: Confirm karne se pehle chemical order bolne ko keh rahe hain.",
+            ]
+        if resolved_ambig:
+            return [
+                "Samjha: Aap active order confirm karna chahte hain.",
+                "Action: Draft check kiya — product variant ambiguity abhi pending hai (bill safe rakha hai).",
+                "Jawaab: Pehle product variant select karne ko keh rahe hain.",
+            ]
+        if resolved_missing:
+            return [
+                "Samjha: Aap active order confirm karna chahte hain.",
+                f"Action: Draft check kiya — {', '.join(resolved_missing)} ka rate missing hai (bill safe rakha hai).",
+                "Jawaab: Complete invoice save karne ke liye missing rate pooch rahe hain.",
+            ]
+        party_label = invoice.party.name if invoice.party else "Party"
+        return [
+            f"Samjha: Aapne {party_label} ka active order confirm kiya hai.",
+            f"Action: Invoice #{invoice.invoice_number} (₹{invoice.grand_total:,.2f}, {sticker_count} stickers) verify karke History mein save kar diya.",
+            "Jawaab: Order confirm ho gaya — ab aap Invoice PDF ya Stickers PDF download kar sakte hain.",
+        ]
+
     if intent == "patch_draft":
         change_labels: list[str] = []
         if "party" in resolved_changed:
@@ -560,6 +590,7 @@ def finalize_voice_response(
     removed_names: list[str] | None = None,
     is_filtered_catalogue: bool = False,
     is_party_inquiry: bool = False,
+    order_confirmed: bool = False,
 ) -> VoiceResponse:
     """Deterministically calculate billing & stickers and build VoiceResponse."""
     recalculated = calculate_invoice(draft)
@@ -622,6 +653,116 @@ def finalize_voice_response(
         transcript=transcript,
         intent=resolved_intent,
         thinking_steps=resolved_thinking,
+        order_confirmed=order_confirmed,
+    )
+
+
+def build_confirm_order_response(
+    current_draft: InvoiceDraft | None,
+    *,
+    engine_mode: Literal["gemini", "local_fallback"] = "local_fallback",
+    transcript: str | None = None,
+) -> VoiceResponse:
+    """Confirm and auto-save a complete active order without ever wiping the draft."""
+    draft = current_draft.model_copy(deep=True) if current_draft else InvoiceDraft()
+    recalculated = calculate_invoice(draft)
+    stickers = generate_stickers(recalculated)
+    missing_names = get_missing_rate_products(recalculated)
+    existing_ambiguities = [
+        {
+            "field": f"items[{idx}].product_name",
+            "selected": item.product_name,
+            "candidates": item.candidates,
+            "message": f"Did you mean {' or '.join(item.candidates)}?",
+        }
+        for idx, item in enumerate(recalculated.items)
+        if item.is_ambiguous
+    ]
+
+    if not recalculated.items:
+        return finalize_voice_response(
+            recalculated,
+            changed_fields=[],
+            ambiguities=[],
+            engine_mode=engine_mode,
+            spoken_reply="Abhi confirm karne ke liye koi active order nahi hai. Pehle chemical order bolein.",
+            spoken_reply_hi="अभी कन्फर्म करने के लिए कोई एक्टिव ऑर्डर नहीं है। पहले केमिकल ऑर्डर बोलें।",
+            transcript=transcript,
+            is_edit=False,
+            intent="confirm_order",
+            order_confirmed=False,
+        )
+
+    if existing_ambiguities:
+        cands = existing_ambiguities[0].get("candidates", [])
+        cand_hint = f"{cands[0]} ya {cands[1]}" if len(cands) >= 2 else "sahi variant"
+        cand_hint_hi = f"{cands[0]} या {cands[1]}" if len(cands) >= 2 else "सही वेरिएंट"
+        return finalize_voice_response(
+            recalculated,
+            changed_fields=[],
+            ambiguities=existing_ambiguities,
+            engine_mode=engine_mode,
+            spoken_reply=f"Order confirm karne se pehle variant clear karein: {cand_hint}?",
+            spoken_reply_hi=f"ऑर्डर कन्फर्म करने से पहले वेरिएंट क्लियर करें: {cand_hint_hi}?",
+            transcript=transcript,
+            is_edit=False,
+            intent="confirm_order",
+            order_confirmed=False,
+        )
+
+    if missing_names:
+        joined = ", ".join(missing_names)
+        return finalize_voice_response(
+            recalculated,
+            changed_fields=[],
+            ambiguities=[],
+            engine_mode=engine_mode,
+            spoken_reply=(
+                f"Order confirm karne se pehle {joined} ka rate batayein "
+                "(ya 'standard rate laga do' bolein)."
+            ),
+            spoken_reply_hi=(
+                f"ऑर्डर कन्फर्म करने से पहले {joined} का रेट बताएं "
+                "(या 'स्टैंडर्ड रेट लगा दो' बोलें)।"
+            ),
+            transcript=transcript,
+            is_edit=False,
+            intent="confirm_order",
+            order_confirmed=False,
+        )
+
+    # Complete, valid order: save to SQLite history immediately!
+    try:
+        save_invoice(recalculated, sticker_count=len(stickers))
+    except Exception as exc:
+        logger.warning(
+            "Failed to save confirmed invoice %s to history: %r",
+            recalculated.invoice_number,
+            exc,
+        )
+
+    party_name = recalculated.party.name if recalculated.party else "Party"
+    inv_no = recalculated.invoice_number
+    amount_hi = _format_inr_hi(recalculated.grand_total)
+    return finalize_voice_response(
+        recalculated,
+        changed_fields=[],
+        ambiguities=[],
+        engine_mode=engine_mode,
+        spoken_reply=(
+            f"Order confirm ho gaya! {party_name} ka Invoice #{inv_no} "
+            f"(₹{recalculated.grand_total:,.2f}, {len(stickers)} stickers) history mein save ho gaya hai. "
+            "Ab aap Invoice PDF ya Stickers PDF download kar sakte hain."
+        ),
+        spoken_reply_hi=(
+            f"ऑर्डर कन्फर्म हो गया है! {party_name} का इनवॉइस नंबर {inv_no}, "
+            f"कुल {amount_hi} और {len(stickers)} स्टिकर्स हिस्ट्री में सेव हो गए हैं। "
+            "अब आप इनवॉइस या स्टिकर्स पीडीएफ डाउनलोड कर सकते हैं।"
+        ),
+        transcript=transcript,
+        is_edit=False,
+        intent="confirm_order",
+        order_confirmed=True,
     )
 
 

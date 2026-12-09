@@ -18,6 +18,7 @@ from app.services.billing import calculate_invoice
 from app.services.parser_base import (
     BaseOrderParser,
     build_catalogue_inquiry_replies,
+    build_confirm_order_response,
     build_general_help_replies,
     build_item_removal_replies,
     build_party_inquiry_replies,
@@ -35,6 +36,7 @@ from app.services.parser_local import (
     _match_chemical,
     LocalHinglishParser,
     detect_catalogue_inquiry,
+    detect_confirm_order,
     detect_general_help,
     detect_party_inquiry,
 )
@@ -231,7 +233,10 @@ class GeminiOrderParser(BaseOrderParser):
             "6. If pack_size or container_type is omitted, leave null so catalogue defaults apply. "
             "If rate is NOT spoken, leave rate=null and use_default_rate=false, apply_default_rate=false. "
             "ONLY set use_default_rate=true or apply_default_rate=true when the user explicitly asks for 'standard rate', 'default rate', or 'normal rate'.\n"
-            "7. Intents (choose carefully — NEVER turn a question into an order):\n"
+            "7. Intents (choose carefully — NEVER turn a question or confirmation into a blank/new order):\n"
+            "   - 'confirm_order': user confirms, approves, finalizes, or saves the Current Draft "
+            "(e.g. 'haan confirm karna hai order', 'haan confirm kar do', 'yes confirm', 'order final kar do', 'theek hai save kar do', 'bilkul sahi hai', 'ok done', 'हाँ कन्फर्म करो'). "
+            "NEVER wipe Current Draft and NEVER classify a confirmation as 'new_order'!\n"
             "   - 'catalogue_inquiry': user asks what items/chemicals/products are available, asks for item names, stock, or catalogue "
             "(e.g. 'mere paas kaun-kaun se items available hain?', 'mujhe naam batao kaun-kaun se items available hain', 'catalogue dikhao', "
             "'kya kya chemicals hain?', 'Hindion ke kaun se variants available hain?', 'kya Polyelectrolyte available hai?'). "
@@ -245,7 +250,7 @@ class GeminiOrderParser(BaseOrderParser):
             "   - 'patch_draft': single-field edits, ambiguity clarifications, applying standard rate, or adding items to Current Draft.\n"
             "   - 'reset': clear/new empty order.\n"
             "   - 'new_order': ONLY when the user explicitly places a fresh order or dictates items to bill.\n"
-            "8. For 'new_order', 'patch_draft', 'remove_item', 'rate_inquiry', 'catalogue_inquiry', and 'reset', leave spoken_reply, spoken_reply_hi, and thinking_steps empty/null so deterministic server templates generate exact numbers and catalogue details. Only populate them for 'general_inquiry'.\n"
+            "8. For 'new_order', 'patch_draft', 'remove_item', 'confirm_order', 'rate_inquiry', 'catalogue_inquiry', and 'reset', leave spoken_reply, spoken_reply_hi, and thinking_steps empty/null so deterministic server templates generate exact numbers and catalogue details. Only populate them for 'general_inquiry'.\n"
             f"{input_line}"
         )
 
@@ -402,29 +407,40 @@ class GeminiOrderParser(BaseOrderParser):
                 if item.is_ambiguous
             ]
 
-        # 0. Safety Guard: if Gemini misclassified an obvious catalogue/party/help question as an order,
-        # reroute non-destructively so we never fabricate an order out of a question.
+        # 0. Safety Guard: if Gemini misclassified an obvious confirmation or catalogue/party/help question
+        # as an order/patch, reroute safely so we never wipe or fabricate an order!
         effective_intent: IntentType = parsed.intent
         guard_cat_filtered = parsed.catalogue_scope == "filtered"
         guard_cat_items: list[dict[str, Any]] | None = None
         party_spoken_in_text = bool(
             parsed.party_name and parsed.party_name.strip().lower() in raw_text
         )
+        has_active_draft = bool(current_draft and current_draft.items)
         if (
             raw_text
             and effective_intent in ("new_order", "patch_draft")
-            and not _has_explicit_order_transaction_markers(raw_text)
             and not party_spoken_in_text
             and parsed.discount_percent is None
             and not parsed.apply_default_rate
         ):
-            is_cat_q, det_filtered, det_items = detect_catalogue_inquiry(raw_text, catalogue)
-            if is_cat_q:
-                effective_intent = "catalogue_inquiry"
-                guard_cat_filtered = det_filtered
-                guard_cat_items = det_items
-            elif detect_party_inquiry(raw_text) or detect_general_help(raw_text):
-                effective_intent = "general_inquiry"
+            if detect_confirm_order(raw_text, catalogue, has_active_draft=has_active_draft):
+                effective_intent = "confirm_order"
+            elif not _has_explicit_order_transaction_markers(raw_text):
+                is_cat_q, det_filtered, det_items = detect_catalogue_inquiry(raw_text, catalogue)
+                if is_cat_q:
+                    effective_intent = "catalogue_inquiry"
+                    guard_cat_filtered = det_filtered
+                    guard_cat_items = det_items
+                elif detect_party_inquiry(raw_text) or detect_general_help(raw_text):
+                    effective_intent = "general_inquiry"
+
+        # 0.5. Order Confirmation intent (validates & auto-saves active draft to history).
+        if effective_intent == "confirm_order":
+            return build_confirm_order_response(
+                current_draft,
+                engine_mode="gemini",
+                transcript=transcript,
+            )
 
         # 0a. Non-destructive Catalogue / Available Items Inquiry (never mutates current_draft).
         if effective_intent == "catalogue_inquiry":
@@ -612,10 +628,39 @@ class GeminiOrderParser(BaseOrderParser):
                     intent="remove_item",
                     removed_names=removed_names,
                 )
-        elif parsed.intent == "reset":
+        elif effective_intent == "reset":
             draft = InvoiceDraft()
             is_edit = False
-        elif parsed.intent == "new_order" or current_draft is None:
+        elif effective_intent == "new_order" or current_draft is None:
+            # Safety guard: NEVER wipe an existing active order when Gemini returned new_order
+            # with NO items, NO party, and NO discount!
+            has_new_payload = bool(
+                parsed.items or parsed.party_name or parsed.discount_percent is not None
+            )
+            if current_draft is not None and current_draft.items and not has_new_payload:
+                unchanged_draft = current_draft.model_copy(deep=True)
+                return finalize_voice_response(
+                    unchanged_draft,
+                    changed_fields=[],
+                    ambiguities=_existing_ambiguities(unchanged_draft),
+                    engine_mode="gemini",
+                    spoken_reply=(
+                        "Aapka active bill safe hai. Kripya batayein — kya order confirm karna hai, "
+                        "koi edit karna hai, ya kuch aur poochhna hai?"
+                    ),
+                    spoken_reply_hi=(
+                        "आपका एक्टिव बिल सुरक्षित है। कृपया बताएं — क्या ऑर्डर कन्फर्म करना है, "
+                        "कुछ बदलना है, या कुछ और पूछना है?"
+                    ),
+                    transcript=transcript,
+                    is_edit=False,
+                    intent="general_inquiry",
+                    thinking_steps=[
+                        "Samjha: Input mein naya order ya clear edit nahi mila.",
+                        "Action: Aapka active bill bilkul safe rakha gaya (koi item delete nahi hua).",
+                        "Jawaab: Pooch rahe hain ki kya active order confirm ya edit karna hai.",
+                    ],
+                )
             preserved_number = (
                 current_draft.invoice_number
                 if current_draft is not None and current_draft.invoice_number

@@ -11,6 +11,7 @@ from app.models.schemas import InvoiceDraft, OrderItem, Party, VoiceResponse
 from app.services.parser_base import (
     BaseOrderParser,
     build_catalogue_inquiry_replies,
+    build_confirm_order_response,
     build_general_help_replies,
     build_item_removal_replies,
     build_party_inquiry_replies,
@@ -114,6 +115,10 @@ _VERB_BEFORE_DO = {
     "dikha",
     "suna",
     "sunao",
+    "confirm",
+    "final",
+    "save",
+    "lock",
     "check",
     "print",
     "export",
@@ -415,6 +420,114 @@ _GENERAL_HELP_CUES = (
     "how does this work",
     "क्या कर सकते",
     "कैसे इस्तेमाल",
+)
+_CONFIRM_STRONG_CUES = (
+    "confirm",
+    "कन्फर्म",
+    "कंफर्म",
+    "कनफर्म",
+    "finalize",
+    "finalise",
+    "final kar",
+    "order final",
+    "bill final",
+    "फाइनल",
+    "pakka kar",
+    "pakka hai",
+    "पक्का",
+    "lock kar",
+    "save kar",
+    "save bill",
+    "save invoice",
+    "bill save",
+    "invoice save",
+    "सेव कर",
+    "सेव करो",
+    "place order",
+    "order place",
+    "done kar",
+)
+_CONFIRM_AFFIRMATIVE_EXACT = {
+    "haan",
+    "ha",
+    "han",
+    "haan ji",
+    "han ji",
+    "ha ji",
+    "hanji",
+    "yes",
+    "yep",
+    "yeah",
+    "ok",
+    "okay",
+    "okey",
+    "theek hai",
+    "thik hai",
+    "sahi hai",
+    "bilkul",
+    "bilkul sahi",
+    "bilkul theek",
+    "bilkul thik",
+    "done",
+    "done hai",
+    "chalo done",
+    "proceed",
+    "all good",
+    "looks good",
+    "perfect",
+    "haan theek hai",
+    "haan thik hai",
+    "haan sahi hai",
+    "ha theek hai",
+    "ha thik hai",
+    "ha sahi hai",
+    "yes ok",
+    "ok done",
+    "हाँ",
+    "हां",
+    "जी हाँ",
+    "जी हां",
+    "ठीक है",
+    "सही है",
+    "बिल्कुल",
+    "हो गया",
+}
+_CONFIRM_BLOCKING_CUES = (
+    "nahi",
+    "nhi",
+    "mat ",
+    "cancel",
+    "no ",
+    "not ",
+    "badal",
+    "change",
+    "edit",
+    "hata",
+    "remove",
+    "delete",
+    "nikal",
+    "drop",
+    "naya order",
+    "new order",
+    "fresh order",
+    "reset",
+    "clear",
+    "standard rate",
+    "default rate",
+    "normal rate",
+    "discount",
+    "available",
+    "uplabdh",
+    "kaun-kaun",
+    "kaun kaun",
+    "kya hai",
+    "kitne",
+    "kitna",
+    "नहीं",
+    "मत ",
+    "कैंसल",
+    "बदल",
+    "हटा",
 )
 
 
@@ -832,6 +945,53 @@ def detect_general_help(text: str) -> bool:
     return any(cue in low for cue in _GENERAL_HELP_CUES)
 
 
+def detect_confirm_order(
+    text: str,
+    catalogue: list[dict[str, Any]],
+    *,
+    has_active_draft: bool = False,
+) -> bool:
+    """Detect voice/text order confirmation commands (e.g. 'haan confirm karna hai order')."""
+    low = normalize_hindi_numbers(text.strip()).lower()
+    if not low:
+        return False
+
+    if any(cue in low for cue in _CONFIRM_BLOCKING_CUES):
+        return False
+
+    # Reject if concrete order quantities, weights, or rates are present.
+    container_words_re = "|".join(_CONTAINER_MAP.keys())
+    if (
+        re.search(
+            r"\b\d+(?:\.\d+)?\s*(?:kgs?|kilos?|kilograms?|l|ltr|litre|liter|litres|liters)\b",
+            low,
+        )
+        or re.search(rf"\b\d+\s*({container_words_re})\b", low)
+        or re.search(
+            r"(?:rate|@|rs\.?|rupees|rupaye|price|bhav)\s*(?:of|is|ka|ke|:)?\s*\d+",
+            low,
+        )
+        or re.search(r"\b\d+(?:\.\d+)?\s*(?:rs|rupees|rupaye|per\s*kg|per\s*l|/kg|/l)\b", low)
+    ):
+        return False
+
+    # If a specific chemical is named (e.g. "Hindion-7020 kar do"), treat as edit/clarification, not confirm.
+    chem, _, _ = _match_chemical(low, catalogue)
+    if chem is not None:
+        return False
+
+    if any(cue in low for cue in _CONFIRM_STRONG_CUES):
+        return True
+
+    if has_active_draft:
+        cleaned = re.sub(r"[,.!?।]+", " ", low)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if cleaned in _CONFIRM_AFFIRMATIVE_EXACT:
+            return True
+
+    return False
+
+
 def detect_catalogue_inquiry(
     text: str,
     catalogue: list[dict[str, Any]],
@@ -1087,6 +1247,17 @@ class LocalHinglishParser(BaseOrderParser):
                 for idx, item in enumerate(draft_obj.items)
                 if item.is_ambiguous
             ]
+
+        # 0. Order Confirmation intent (never wipes active draft; validates & saves to history).
+        if detect_confirm_order(
+            normalized,
+            catalogue,
+            has_active_draft=bool(base_draft.items),
+        ) and detected_party is None:
+            return build_confirm_order_response(
+                base_draft,
+                engine_mode="local_fallback",
+            )
 
         # 0a. Non-destructive Catalogue / Available Items Inquiry (never mutates current_draft).
         is_cat_inquiry, is_cat_filtered, cat_matched = detect_catalogue_inquiry(

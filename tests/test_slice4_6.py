@@ -228,10 +228,115 @@ def test_frontend_intent_aware_stepper_and_thinking_trace_hooks() -> None:
     assert 'id="ai-thinking-trace"' in html
     assert 'id="ai-intent-pill"' in html
     assert 'id="ai-thinking-steps-list"' in html
+    assert 'id="confirmed-actions-bar"' in html
+    assert 'id="confirmed-download-invoice-btn"' in html
+    assert 'id="confirmed-download-stickers-btn"' in html
 
     js = client.get("/static/app.js").text
     assert "PROCESSING_PROFILES" in js
     assert "inferProcessingProfile" in js
     assert "catalogue_inquiry" in js
+    assert "confirm_order" in js
     assert "audio_auto" in js
     assert "Order samajh rahe hain..." not in js
+
+
+def test_confirm_order_saves_to_history_and_never_wipes_draft(tmp_path, monkeypatch) -> None:
+    db_path = tmp_path / "confirm_history.db"
+    monkeypatch.setenv("DB_PATH", str(db_path))
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+    # 1. Create a complete order
+    order_resp = client.post(
+        "/api/voice/process",
+        json={
+            "transcript": "Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180",
+            "current_draft": {"invoice_number": "INV-2026-042", "items": []},
+        },
+    )
+    assert order_resp.status_code == 200
+    draft = order_resp.json()["invoice"]
+    assert len(draft["items"]) == 1
+    assert draft["grand_total"] == 21240.0
+
+    # 2. User says exact phrase "haan, confirm karna hai order"
+    confirm_resp = client.post(
+        "/api/voice/process",
+        json={"transcript": "haan, confirm karna hai order", "current_draft": draft},
+    )
+    assert confirm_resp.status_code == 200
+    c_data = confirm_resp.json()
+    assert c_data["intent"] == "confirm_order"
+    assert c_data["order_confirmed"] is True
+    assert c_data["invoice"] == draft
+    assert len(c_data["stickers"]) == 4
+    assert "INV-2026-042" in c_data["spoken_reply"]
+    assert "history" in c_data["spoken_reply"].lower()
+    assert "कन्फर्म" in c_data["spoken_reply_hi"]
+    assert any("History mein save" in step for step in c_data["thinking_steps"])
+
+    # 3. Verify invoice is now actually persisted in SQLite history
+    history = client.get("/api/invoices").json()
+    assert history["count"] == 1
+    assert history["invoices"][0]["invoice_number"] == "INV-2026-042"
+    assert history["invoices"][0]["grand_total"] == 21240.0
+
+    # 4. Also verify PDF download still works cleanly on confirmed draft
+    pdf_resp = client.post("/api/export/invoice-pdf", json={"invoice_draft": c_data["invoice"]})
+    assert pdf_resp.status_code == 200
+    assert pdf_resp.content.startswith(b"%PDF")
+
+    # 5. Missing-rate draft cannot be confirmed prematurely (keeps draft intact, does not save)
+    miss_draft = client.post(
+        "/api/voice/process",
+        json={
+            "transcript": "Metro Aqua Solutions, 2 drum Polyelectrolyte",
+            "current_draft": {"invoice_number": "INV-2026-043", "items": []},
+        },
+    ).json()["invoice"]
+    blocked_confirm = client.post(
+        "/api/voice/process",
+        json={"transcript": "haan confirm kar do", "current_draft": miss_draft},
+    ).json()
+    assert blocked_confirm["intent"] == "confirm_order"
+    assert blocked_confirm["order_confirmed"] is False
+    assert len(blocked_confirm["invoice"]["items"]) == 1
+    assert "rate" in blocked_confirm["spoken_reply"].lower()
+    assert client.get("/api/invoices").json()["count"] == 1
+
+
+def test_gemini_confirm_order_and_empty_new_order_wipe_protection(tmp_path, monkeypatch) -> None:
+    db_path = tmp_path / "gemini_confirm.db"
+    monkeypatch.setenv("DB_PATH", str(db_path))
+
+    g_parser = GeminiOrderParser()
+    active_draft = LocalHinglishParser().parse(
+        "Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180",
+        current_draft=None,
+    ).invoice
+    active_draft = active_draft.model_copy(update={"invoice_number": "INV-2026-055"})
+
+    # 1. Even if Gemini misclassifies "haan, confirm karna hai order" as new_order with items=[],
+    # the guard intercepts it, preserves the draft, confirms it, and saves to history!
+    res_guarded = g_parser._apply_parsed_order(
+        _GeminiParsedOrder(intent="new_order", items=[]),
+        active_draft,
+        transcript="haan, confirm karna hai order",
+    )
+    assert res_guarded.intent == "confirm_order"
+    assert res_guarded.order_confirmed is True
+    assert len(res_guarded.invoice.items) == 1
+    assert res_guarded.invoice.grand_total == 21240.0
+    assert client.get("/api/invoices").json()["count"] == 1
+
+    # 2. Active draft wipe protection: if Gemini returns new_order with empty payload for any unparsed remark,
+    # NEVER wipe the user's active draft!
+    res_safe = g_parser._apply_parsed_order(
+        _GeminiParsedOrder(intent="new_order", items=[]),
+        active_draft,
+        transcript="achha ek minute ruko",
+    )
+    assert len(res_safe.invoice.items) == 1
+    assert res_safe.invoice.invoice_number == "INV-2026-055"
+    assert "safe" in res_safe.spoken_reply.lower()
+

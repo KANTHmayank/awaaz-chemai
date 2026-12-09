@@ -90,6 +90,7 @@ IntentType = Literal[
     "new_order",
     "patch_draft",
     "remove_item",
+    "confirm_order",
     "rate_inquiry",
     "catalogue_inquiry",
     "general_inquiry",
@@ -112,6 +113,7 @@ class VoiceResponse(BaseModel):
     transcript: str | None = None
     intent: IntentType = "new_order"
     thinking_steps: list[str] = Field(default_factory=list)
+    order_confirmed: bool = False
 
 
 class TTSRequest(BaseModel):

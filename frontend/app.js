@@ -160,6 +160,28 @@
         },
       ],
     },
+    confirm_order: {
+      badge: "Confirm Order",
+      micSub: "Confirming & saving invoice to history",
+      shimmerCards: false,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Order confirmation samajh rahe hain...",
+          sub: "Verifying active invoice items & rates",
+        },
+        {
+          delayMs: 700,
+          title: "Invoice History mein save ho raha hai...",
+          sub: "Saving confirmed bill & preparing PDFs",
+        },
+        {
+          delayMs: 1800,
+          title: "Confirmation reply taiyaar ho rahi hai...",
+          sub: "Finalizing order confirmation",
+        },
+      ],
+    },
     new_order: {
       badge: "GST Order",
       micSub: "Preparing invoice & dispatch stickers",
@@ -197,6 +219,28 @@
       label: "General Info",
       pillClass: "bg-indigo-50 border border-indigo-200 text-indigo-900",
     },
+    confirm_order: {
+      badge: "Confirm Order",
+      micSub: "Confirming & saving invoice to history",
+      shimmerCards: false,
+      stages: [
+        {
+          delayMs: 0,
+          title: "Order confirmation samajh rahe hain...",
+          sub: "Verifying active invoice items & rates",
+        },
+        {
+          delayMs: 700,
+          title: "Invoice History mein save ho raha hai...",
+          sub: "Saving confirmed bill & preparing PDFs",
+        },
+        {
+          delayMs: 1800,
+          title: "Confirmation reply taiyaar ho rahi hai...",
+          sub: "Finalizing order confirmation",
+        },
+      ],
+    },
     new_order: {
       label: "New GST Order",
       pillClass: "bg-emerald-50 border border-emerald-200 text-emerald-900",
@@ -208,6 +252,10 @@
     remove_item: {
       label: "Item Removed",
       pillClass: "bg-amber-50 border border-amber-300 text-amber-900",
+    },
+    confirm_order: {
+      label: "Order Confirmed",
+      pillClass: "bg-emerald-100 border border-emerald-400 text-emerald-950",
     },
     reset: {
       label: "Draft Reset",
@@ -249,6 +297,7 @@
     spokenReplyHi: "",
     lastIntent: null,
     thinkingSteps: [],
+    orderConfirmed: false,
     activeProcessingProfile: "audio_auto",
     ttsMuted: false,
     ttsAbortController: null,
@@ -339,6 +388,10 @@
     speakingBadge: document.getElementById("speaking-badge"),
     ambiguityBar: document.getElementById("ambiguity-bar"),
     ambiguityPills: document.getElementById("ambiguity-pills"),
+    confirmedActionsBar: document.getElementById("confirmed-actions-bar"),
+    confirmedDownloadInvoiceBtn: document.getElementById("confirmed-download-invoice-btn"),
+    confirmedDownloadStickersBtn: document.getElementById("confirmed-download-stickers-btn"),
+    confirmedShareWaBtn: document.getElementById("confirmed-share-wa-btn"),
 
     processingStepper: document.getElementById("processing-stepper"),
     processingIntentBadge: document.getElementById("processing-intent-badge"),
@@ -439,11 +492,14 @@
 
   function showToast(message, variant = "amber") {
     const isError = variant === "error";
+    const isSuccess = variant === "success";
     const bgClass = isError
       ? "bg-red-50 border-red-300 text-red-900"
+      : isSuccess
+      ? "bg-emerald-50 border-emerald-300 text-emerald-950"
       : "bg-amber-50 border-amber-300 text-amber-900";
-    const iconColor = isError ? "text-red-600" : "text-amber-600";
-    const iconName = isError ? "error" : "warning";
+    const iconColor = isError ? "text-red-600" : isSuccess ? "text-primary" : "text-amber-600";
+    const iconName = isError ? "error" : isSuccess ? "check_circle" : "warning";
 
     const toast = document.createElement("div");
     toast.className = `toast-enter pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-xl border shadow-lg ${bgClass}`;
@@ -844,6 +900,29 @@
       return "remove_item";
     }
 
+    const hasActiveItems = Boolean(
+      state.currentDraft && Array.isArray(state.currentDraft.items) && state.currentDraft.items.length > 0
+    );
+
+    if (!hasOrderNumbers && !/(?:nahi|nhi|cancel|badal|change|edit|discount|standard rate|default rate|नहीं|कैंसल)/.test(low)) {
+      if (
+        /(?:confirm|कन्फर्म|कंफर्म|finalize|finalise|final kar|order final|bill final|फाइनल|pakka|पक्का|lock kar|save kar|save bill|save invoice|bill save|invoice save|सेव कर|place order|order place)/.test(
+          low
+        )
+      ) {
+        return "confirm_order";
+      }
+      const cleanedAffirm = low.replace(/[,.!?।]+/g, " ").replace(/\s+/g, " ").trim();
+      if (
+        hasActiveItems &&
+        /^(?:haan|ha|han|haan ji|ha ji|hanji|yes|yep|yeah|ok|okay|theek hai|thik hai|sahi hai|bilkul|bilkul sahi|done|done hai|proceed|perfect|haan theek hai|ha theek hai|haan sahi hai|हाँ|हां|जी हाँ|ठीक है|सही है|बिल्कुल)$/.test(
+          cleanedAffirm
+        )
+      ) {
+        return "confirm_order";
+      }
+    }
+
     if (!hasOrderNumbers) {
       if (
         /(?:party|parties|customer|customers|buyer|buyers|पार्टी|पार्टियां)/.test(low) &&
@@ -877,9 +956,6 @@
       }
     }
 
-    const hasActiveItems = Boolean(
-      state.currentDraft && Array.isArray(state.currentDraft.items) && state.currentDraft.items.length > 0
-    );
     if (
       hasActiveItems &&
       /(?:kar do|kardo|update|change|set|badal|edit|laga do|lagado|standard rate|default rate|normal rate)/.test(low)
@@ -1399,6 +1475,23 @@
     state.lastIntent = data.intent || null;
     state.thinkingSteps = Array.isArray(data.thinking_steps) ? data.thinking_steps : [];
 
+    if (data.intent === "confirm_order" && data.order_confirmed) {
+      state.orderConfirmed = true;
+      fetchHistoryCount();
+      if (state.historyDrawerOpen) {
+        fetchHistoryList();
+      }
+      const invNo = (data.invoice && data.invoice.invoice_number) || "Invoice";
+      showToast(`Order confirmed & saved to History (#${invNo}). Ready to download PDFs!`, "success");
+    } else if (
+      data.intent === "new_order" ||
+      data.intent === "patch_draft" ||
+      data.intent === "remove_item" ||
+      data.intent === "reset"
+    ) {
+      state.orderConfirmed = false;
+    }
+
     if (data.engine_mode) {
       updateEnginePill(state.keyConfigured, data.engine_mode);
     }
@@ -1469,6 +1562,7 @@
 
       state.lastIntent = changedFieldHint === "items.removed" ? "remove_item" : "patch_draft";
       state.thinkingSteps = [];
+      state.orderConfirmed = false;
       renderAll();
     } catch (err) {
       showToast(err.message || "Could not recalculate invoice.", "error");
@@ -1580,6 +1674,18 @@
     } else {
       el.ambiguityBar.classList.add("hidden");
     }
+
+    if (el.confirmedActionsBar) {
+      const showConfirmedBar = Boolean(
+        state.orderConfirmed &&
+          state.currentDraft &&
+          Array.isArray(state.currentDraft.items) &&
+          state.currentDraft.items.length > 0 &&
+          state.missingFields.length === 0 &&
+          state.ambiguities.length === 0
+      );
+      el.confirmedActionsBar.classList.toggle("hidden", !showConfirmedBar);
+    }
   }
 
   function renderInvoice() {
@@ -1629,11 +1735,17 @@
     const items = Array.isArray(draft.items) ? draft.items : [];
     const hasMissingRate = items.some((it) => it.rate === null || it.rate === undefined || Number(it.rate) <= 0);
 
-    el.invoiceStatusBadge.textContent = items.length > 0 ? "Draft via Voice" : "Empty Draft";
-    el.invoiceStatusBadge.className =
-      items.length > 0
-        ? "px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm"
-        : "px-2.5 py-0.5 rounded-full bg-surface-container-low text-tertiary text-label-sm font-label-sm";
+    if (items.length > 0 && state.orderConfirmed && !hasMissingRate) {
+      el.invoiceStatusBadge.textContent = "Confirmed & Saved";
+      el.invoiceStatusBadge.className =
+        "px-2.5 py-0.5 rounded-full bg-primary text-on-primary text-label-sm font-label-sm font-semibold";
+    } else {
+      el.invoiceStatusBadge.textContent = items.length > 0 ? "Draft via Voice" : "Empty Draft";
+      el.invoiceStatusBadge.className =
+        items.length > 0
+          ? "px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm"
+          : "px-2.5 py-0.5 rounded-full bg-surface-container-low text-tertiary text-label-sm font-label-sm";
+    }
 
     if (draft.gst_mode === "IGST") {
       el.gstModeBadge.textContent = "IGST 18% (Inter-State)";
@@ -2190,6 +2302,7 @@
       state.spokenReplyHi = "";
       state.lastIntent = null;
       state.thinkingSteps = [];
+      state.orderConfirmed = false;
       renderAll();
       closeHistoryDrawer();
     } catch (err) {
@@ -2290,6 +2403,7 @@
     state.spokenReplyHi = "";
     state.lastIntent = null;
     state.thinkingSteps = [];
+    state.orderConfirmed = false;
     el.trySampleLabel.textContent = DEMO_SAMPLES[0].label;
     el.transcriptText.textContent = DEFAULT_TRANSCRIPT_HINT;
     el.voiceTextInput.value = "";
@@ -2487,6 +2601,19 @@
       downloadPdf("/api/export/stickers-pdf", "stickers")
     );
     el.shareWhatsappBtn.addEventListener("click", shareOnWhatsApp);
+    if (el.confirmedDownloadInvoiceBtn) {
+      el.confirmedDownloadInvoiceBtn.addEventListener("click", () =>
+        downloadPdf("/api/export/invoice-pdf", "invoice")
+      );
+    }
+    if (el.confirmedDownloadStickersBtn) {
+      el.confirmedDownloadStickersBtn.addEventListener("click", () =>
+        downloadPdf("/api/export/stickers-pdf", "stickers")
+      );
+    }
+    if (el.confirmedShareWaBtn) {
+      el.confirmedShareWaBtn.addEventListener("click", shareOnWhatsApp);
+    }
 
     if (el.historyBtn) {
       el.historyBtn.addEventListener("click", openHistoryDrawer);
