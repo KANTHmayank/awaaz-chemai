@@ -5,12 +5,11 @@
   body {
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
-    max-width: 100%;
   }
 
   body {
     overscroll-behavior: none;
+    overflow-x: clip;
   }
 
   main > :first-child {
