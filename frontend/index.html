@@ -138,22 +138,35 @@
   </div>
 
   <!-- Top Navigation Header -->
-  <header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md border-b border-outline-variant/70">
-    <div class="h-14 w-full px-margin md:px-margin-desktop flex items-center justify-between gap-3">
-      <a id="header-logo-anchor" class="flex items-center gap-space-sm group text-decoration-none shrink-0" href="/">
-        <div id="header-logo-icon" class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors">
-          <span class="material-symbols-outlined text-[18px]">science</span>
-        </div>
-        <div class="flex items-baseline tracking-tight">
-          <span class="font-title-md text-title-md font-bold text-on-surface">Awaaz</span>
-          <span class="font-title-md text-title-md font-bold text-primary ml-1">Chem</span>
-          <span class="font-title-md text-title-md font-medium text-tertiary ml-0.5">AI</span>
-        </div>
-      </a>
+  <header class="fixed top-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-md border-b border-outline-variant/70">
+    <div class="w-full px-3.5 sm:px-margin md:px-margin-desktop py-2 md:py-0 md:h-14 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-3">
+      <!-- Row 1 on mobile: Brand + Engine Pill -->
+      <div class="flex items-center justify-between gap-2 w-full md:w-auto">
+        <a id="header-logo-anchor" class="flex items-center gap-2 sm:gap-space-sm group text-decoration-none shrink-0" href="/">
+          <div id="header-logo-icon" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary group-hover:bg-primary-container group-hover:text-on-primary-container transition-colors">
+            <span class="material-symbols-outlined text-[17px] sm:text-[18px]">science</span>
+          </div>
+          <div class="flex items-baseline tracking-tight">
+            <span class="font-title-md text-[16px] sm:text-title-md font-bold text-on-surface">Awaaz</span>
+            <span class="font-title-md text-[16px] sm:text-title-md font-bold text-primary ml-1">Chem</span>
+            <span class="font-title-md text-[16px] sm:text-title-md font-medium text-tertiary ml-0.5">AI</span>
+          </div>
+        </a>
 
-      <div class="flex items-center gap-2 sm:gap-space-md">
-        <!-- Dynamic Engine Health Pill -->
-        <div id="engine-status-pill" class="inline-flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-label-sm font-label-sm transition-colors">
+        <!-- Dynamic Engine Health Pill (right-aligned on mobile row 1, inline on desktop) -->
+        <div id="engine-status-pill" class="inline-flex md:hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-label-sm font-semibold transition-colors max-w-[56%] truncate">
+          <span class="relative flex h-2 w-2 shrink-0">
+            <span id="engine-status-ping-m" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+            <span id="engine-status-dot-m" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+          </span>
+          <span id="engine-status-text-m" class="truncate">Checking…</span>
+        </div>
+      </div>
+
+      <!-- Row 2 on mobile / Right side on desktop: Controls -->
+      <div class="flex items-center justify-between md:justify-end gap-1.5 sm:gap-2.5 md:gap-space-md pt-1.5 md:pt-0 border-t border-outline-variant/40 md:border-t-0 w-full md:w-auto">
+        <!-- Desktop Engine Health Pill -->
+        <div id="engine-status-pill-desktop" class="hidden md:inline-flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-label-sm font-label-sm transition-colors">
           <span class="relative flex h-2 w-2">
             <span id="engine-status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
             <span id="engine-status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
@@ -162,24 +175,24 @@
         </div>
 
         <!-- 4-Demo Sample Cycler -->
-        <button id="try-sample-btn" type="button" class="interactive-btn inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-md text-label-md transition-colors">
-          <span class="material-symbols-outlined text-[16px] text-primary">play_circle</span>
+        <button id="try-sample-btn" type="button" class="interactive-btn flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label-sm sm:font-label-md text-[12px] sm:text-label-md font-semibold transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-primary">play_circle</span>
           <span id="try-sample-label">Try Sample (1/4)</span>
         </button>
 
         <!-- History Drawer Trigger -->
-        <button id="history-btn" type="button" title="View saved and exported invoice history" class="interactive-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-sm text-label-sm font-semibold transition-colors">
-          <span class="material-symbols-outlined text-[16px] text-primary">history</span>
+        <button id="history-btn" type="button" title="View saved and exported invoice history" class="interactive-btn flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-primary font-label-sm text-[12px] sm:text-label-sm font-semibold transition-colors whitespace-nowrap">
+          <span class="material-symbols-outlined text-[15px] sm:text-[16px] text-primary">history</span>
           <span>History (<span id="history-count">0</span>)</span>
         </button>
 
         <!-- Subtle Reset Button -->
-        <button id="reset-btn" type="button" title="Clear current draft and start fresh" class="interactive-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg text-tertiary hover:text-error hover:bg-error-container/30 font-label-sm text-label-sm transition-colors">
+        <button id="reset-btn" type="button" title="Clear current draft and start fresh" class="interactive-btn inline-flex items-center justify-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-outline-variant/60 md:border-transparent text-tertiary hover:text-error hover:bg-error-container/30 font-label-sm text-label-sm transition-colors shrink-0">
           <span class="material-symbols-outlined text-[16px]">restart_alt</span>
           <span class="hidden sm:inline">Reset</span>
         </button>
 
-        <div class="hidden sm:flex w-8 h-8 rounded-full bg-primary items-center justify-center shrink-0" title="AquaPure Chemicals • Faridabad (06)">
+        <div class="hidden md:flex w-8 h-8 rounded-full bg-primary items-center justify-center shrink-0" title="AquaPure Chemicals • Faridabad (06)">
           <span class="material-symbols-outlined text-on-primary text-[18px]">person</span>
         </div>
       </div>
@@ -187,45 +200,45 @@
   </header>
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed top-16 right-4 md:right-8 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-24 md:top-16 left-3 right-3 sm:left-auto sm:right-6 z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
 
   <!-- Main Workspace -->
-  <main id="main-workspace" class="workspace-main w-full pt-14 bg-background flex-1">
-    <div class="flex flex-col w-full px-margin md:px-margin-desktop py-space-lg max-w-[1440px] mx-auto">
+  <main id="main-workspace" class="workspace-main w-full pt-[92px] md:pt-14 bg-background flex-1">
+    <div class="flex flex-col w-full px-3.5 sm:px-margin md:px-margin-desktop py-4 sm:py-space-lg max-w-[1440px] mx-auto">
 
       <!-- SECTION 1: Horizontal Voice Strip (Voice Interaction Hub) -->
-      <section class="interactive-card w-full bg-surface-container-lowest rounded-xl shadow-sm p-6 md:p-8 mb-space-lg border border-outline-variant/40">
-        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-6">
+      <section class="interactive-card w-full bg-surface-container-lowest rounded-xl shadow-sm p-4 sm:p-6 md:p-8 mb-5 sm:mb-space-lg border border-outline-variant/40">
+        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-4 sm:gap-6">
 
           <!-- Mic Trigger Unit -->
-          <div class="flex items-center gap-4 shrink-0">
+          <div class="flex items-center gap-3.5 sm:gap-4 shrink-0 w-full lg:w-auto">
             <div class="relative group cursor-pointer" id="mic-trigger" data-listening="false" title="Click or hold Spacebar to dictate in Hinglish">
               <div class="mic-ripple-ring mic-ripple-ring-1 absolute -inset-1.5 rounded-full bg-primary-container/25"></div>
               <div class="mic-ripple-ring mic-ripple-ring-2 absolute -inset-3 rounded-full bg-primary-container/15"></div>
-              <button id="mic-btn" type="button" aria-label="Start or stop Hinglish voice dictation" class="interactive-btn relative w-16 h-16 rounded-full bg-primary-container hover:bg-primary text-on-primary flex items-center justify-center shadow-lg">
-                <span id="mic-icon" class="material-symbols-outlined text-[28px]">mic</span>
+              <button id="mic-btn" type="button" aria-label="Start or stop Hinglish voice dictation" class="interactive-btn relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-primary-container hover:bg-primary text-on-primary flex items-center justify-center shadow-lg">
+                <span id="mic-icon" class="material-symbols-outlined text-[26px] sm:text-[28px]">mic</span>
               </button>
             </div>
-            <div class="flex flex-col">
-              <span id="mic-label" class="font-title-md text-title-md text-on-surface font-semibold">Tap to Speak</span>
-              <span id="mic-sublabel" class="font-body-sm text-body-sm text-tertiary">Hold Spacebar or type Hinglish</span>
+            <div class="flex flex-col min-w-0">
+              <span id="mic-label" class="font-title-md text-[17px] sm:text-title-md text-on-surface font-semibold">Tap to Speak</span>
+              <span id="mic-sublabel" class="font-body-sm text-[12px] sm:text-body-sm text-tertiary">Tap mic or type Hinglish below</span>
             </div>
           </div>
 
           <!-- Real-Time Voice Transcription + Text Fallback Box -->
-          <div class="flex-1 w-full bg-surface-container-low rounded-xl p-4 md:p-5 flex flex-col gap-3">
-            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div class="flex items-start gap-3 w-full max-w-3xl">
-                <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">graphic_eq</span>
+          <div class="flex-1 w-full bg-surface-container-low rounded-xl p-3.5 sm:p-4 md:p-5 flex flex-col gap-3">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
+              <div class="flex items-start gap-2.5 sm:gap-3 w-full max-w-3xl">
+                <span class="material-symbols-outlined text-primary text-[19px] sm:text-[20px] shrink-0 mt-0.5">graphic_eq</span>
                 <div class="flex-1 min-w-0">
-                  <p id="transcript-text" class="font-body-lg text-body-lg text-on-surface leading-relaxed font-normal">
+                  <p id="transcript-text" class="font-body-md sm:font-body-lg text-[14px] sm:text-body-lg text-on-surface leading-relaxed font-normal break-words">
                     Say or type an order or question, e.g. “Kaun-kaun se items available hain?” or “Sharma RO Plant, 4 dabbe Antiscalant 25kg rate 180…”
                   </p>
                 </div>
               </div>
 
               <!-- 5-Bar Equalizer & Voice Controls -->
-              <div class="flex items-center gap-2.5 shrink-0 w-full md:w-auto justify-end">
+              <div class="flex flex-wrap items-center gap-2 shrink-0 w-full md:w-auto justify-start md:justify-end">
                 <div id="voice-equalizer" class="flex items-center gap-1 h-7 px-2.5 py-1 bg-surface-container-lowest rounded-full border border-outline-variant/40" aria-hidden="true">
                   <div class="eq-bar"></div>
                   <div class="eq-bar"></div>
@@ -243,9 +256,9 @@
                   <span id="tts-toggle-label">Voice On</span>
                 </button>
 
-                <button id="edit-voice-btn" type="button" title="Edit or type a Hinglish command" class="interactive-btn px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1 border border-outline-variant/40">
+                <button id="edit-voice-btn" type="button" title="Edit or type a Hinglish command" class="interactive-btn px-2.5 sm:px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm font-medium shadow-sm flex items-center gap-1 border border-outline-variant/40">
                   <span class="material-symbols-outlined text-[15px]">edit</span>
-                  <span>Edit Voice</span>
+                  <span>Edit</span>
                 </button>
 
                 <button id="voice-clear-btn" type="button" title="Reset current order" class="interactive-btn p-1.5 rounded-lg bg-surface-container-lowest text-tertiary hover:text-error shadow-sm border border-outline-variant/40">
@@ -255,15 +268,15 @@
             </div>
 
             <!-- Inline Hinglish Text Command Fallback (No Mic Required) -->
-            <form id="voice-text-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1 border-t border-outline-variant/40">
+            <form id="voice-text-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-outline-variant/40">
               <input
                 id="voice-text-input"
                 type="text"
                 autocomplete="off"
-                placeholder="Order bolein ya poochein (e.g. 'Kaun-kaun se items available hain?' ya 'Hindion-7002 ka rate 220 kar do')…"
-                class="flex-1 bg-surface-container-lowest border border-outline-variant/70 focus:border-primary focus:ring-2 focus:ring-primary-container/25 rounded-lg px-3.5 py-2 text-body-sm text-on-surface placeholder:text-tertiary/70 outline-none transition-all"
+                placeholder="Order bolein ya poochein (e.g. 'Kaun-kaun se items available hain?')…"
+                class="flex-1 bg-surface-container-lowest border border-outline-variant/70 focus:border-primary focus:ring-2 focus:ring-primary-container/25 rounded-lg px-3.5 py-2.5 sm:py-2 text-[16px] sm:text-body-sm text-on-surface placeholder:text-tertiary/70 outline-none transition-all"
               />
-              <button id="voice-submit-btn" type="submit" class="interactive-btn px-4 py-2 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-sm text-label-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 shrink-0">
+              <button id="voice-submit-btn" type="submit" class="interactive-btn w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-lg bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-sm text-label-sm font-semibold shadow-sm flex items-center justify-center gap-1.5 shrink-0">
                 <span class="material-symbols-outlined text-[16px]">send</span>
                 <span>Send</span>
               </button>
@@ -272,21 +285,21 @@
         </div>
 
         <!-- Intent-Aware Processing Stepper (shown immediately on speech/submit end) -->
-        <div id="processing-stepper" class="hidden mt-4 rounded-xl border border-primary/25 bg-emerald-50/75 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3" role="status" aria-live="polite">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="proc-spinner-wrap shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-lowest border border-primary/25 shadow-sm">
+        <div id="processing-stepper" class="hidden mt-4 rounded-xl border border-primary/25 bg-emerald-50/75 px-3.5 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3" role="status" aria-live="polite">
+          <div class="flex items-start sm:items-center gap-3 min-w-0">
+            <div class="proc-spinner-wrap shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-surface-container-lowest border border-primary/25 shadow-sm mt-0.5 sm:mt-0">
               <span class="proc-spinner" aria-hidden="true"></span>
             </div>
             <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="processing-intent-badge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-lowest border border-primary/25 text-primary font-label-sm text-[11px] font-semibold">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span id="processing-intent-badge" class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-lowest border border-primary/25 text-primary font-label-sm text-[11px] font-semibold shrink-0">
                   Analyzing
                 </span>
-                <div id="processing-stage-title" class="font-label-md text-label-md font-semibold text-on-surface truncate">
+                <div id="processing-stage-title" class="font-label-md text-[13px] sm:text-label-md font-semibold text-on-surface leading-snug break-words">
                   Aapka input samajh rahe hain...
                 </div>
               </div>
-              <div id="processing-stage-sub" class="font-body-sm text-[12px] text-tertiary truncate mt-0.5">
+              <div id="processing-stage-sub" class="font-body-sm text-[12px] text-tertiary leading-snug break-words mt-0.5">
                 Understanding your voice or text query
               </div>
             </div>
@@ -307,7 +320,7 @@
         </div>
 
         <!-- AI Spoken Reply, Dynamic Thinking Trace & Ambiguity Choice Strip -->
-        <div id="ai-reply-banner" class="mt-4 bg-secondary-fixed/40 border border-primary/20 rounded-xl px-4 py-3 flex flex-col gap-2.5 transition-shadow">
+        <div id="ai-reply-banner" class="mt-4 bg-secondary-fixed/40 border border-primary/20 rounded-xl px-3.5 sm:px-4 py-3 flex flex-col gap-2.5 transition-shadow">
           <!-- Query-Specific Thinking Trace (shows what AI understood & what action it took) -->
           <div id="ai-thinking-trace" class="hidden thinking-trace-box rounded-lg bg-surface-container-lowest/80 border border-outline-variant/50 px-3 py-2 flex flex-col gap-1.5">
             <div class="flex flex-wrap items-center gap-2">
@@ -322,10 +335,10 @@
             <ul id="ai-thinking-steps-list" class="flex flex-col gap-1 text-[12px] leading-snug text-on-surface-variant"></ul>
           </div>
 
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start sm:items-center gap-3 min-w-0">
-              <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5 sm:mt-0">auto_awesome</span>
-              <p id="ai-reply-text" class="font-body-md text-body-md text-on-secondary-fixed font-medium">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
+              <span class="material-symbols-outlined text-primary text-[19px] sm:text-[20px] shrink-0 mt-0.5 sm:mt-0">auto_awesome</span>
+              <p id="ai-reply-text" class="font-body-sm sm:font-body-md text-[14px] sm:text-body-md text-on-secondary-fixed font-medium break-words">
                 <strong class="font-semibold text-primary">Awaaz ChemAI:</strong> Ready for your Hinglish order or catalogue question. Tap the mic, type below, or click <em>Try Sample</em>.
               </p>
             </div>
@@ -347,21 +360,21 @@
           </div>
 
           <!-- Quick PDF & WhatsApp Actions shown immediately when an order is confirmed via voice -->
-          <div id="confirmed-actions-bar" class="hidden pt-2 border-t border-primary/15 flex flex-wrap items-center justify-between gap-2">
+          <div id="confirmed-actions-bar" class="hidden pt-2.5 border-t border-primary/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <span class="inline-flex items-center gap-1.5 text-[12px] font-label-sm font-semibold text-primary">
-              <span class="material-symbols-outlined text-[16px]">verified</span>
+              <span class="material-symbols-outlined text-[16px] shrink-0">verified</span>
               <span>Confirmed &amp; Saved to History — Ready for Export</span>
             </span>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="confirmed-download-invoice-btn" type="button" class="interactive-btn px-3 py-1.5 rounded-lg bg-inverse-surface hover:bg-on-surface text-on-primary font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
+            <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2">
+              <button id="confirmed-download-invoice-btn" type="button" class="interactive-btn w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-inverse-surface hover:bg-on-surface text-on-primary font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[15px]">picture_as_pdf</span>
                 <span>Download Invoice PDF</span>
               </button>
-              <button id="confirmed-download-stickers-btn" type="button" class="interactive-btn px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
+              <button id="confirmed-download-stickers-btn" type="button" class="interactive-btn w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[15px]">download</span>
                 <span>Download Stickers PDF</span>
               </button>
-              <button id="confirmed-share-wa-btn" type="button" class="interactive-btn px-3 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-outline-variant/60 font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
+              <button id="confirmed-share-wa-btn" type="button" class="interactive-btn w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-outline-variant/60 font-label-sm text-[12px] font-semibold shadow-sm inline-flex items-center gap-1.5">
                 <span class="material-symbols-outlined text-[15px] text-primary">share</span>
                 <span>WhatsApp</span>
               </button>
@@ -371,48 +384,55 @@
       </section>
 
       <!-- SECTION 2: Two Side-by-Side White Cards -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-space-xl">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 items-start mb-8 sm:mb-space-xl">
 
         <!-- LEFT CARD (lg:col-span-7) -> GST Tax Invoice -->
-        <div id="invoice-card" class="interactive-card card-processing-shimmer lg:col-span-7 bg-surface-container-lowest rounded-2xl shadow-sm p-6 md:p-10 flex flex-col justify-between border border-outline-variant/40">
+        <div id="invoice-card" class="interactive-card card-processing-shimmer lg:col-span-7 bg-surface-container-lowest rounded-2xl shadow-sm p-4 sm:p-6 md:p-10 flex flex-col justify-between border border-outline-variant/40">
           <div>
             <!-- Invoice Header -->
-            <div class="flex flex-col sm:flex-row sm:items-start justify-between pb-space-lg gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between pb-5 sm:pb-space-lg gap-3 sm:gap-4">
               <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">GST Tax Invoice</h2>
-                  <span id="invoice-status-badge" class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-tertiary text-label-sm font-label-sm">Empty Draft</span>
-                  <span id="gst-mode-badge" class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-primary-container text-label-sm font-label-sm">CGST + SGST (Intra-State)</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="font-headline-lg text-[20px] sm:text-headline-lg text-on-surface tracking-tight">GST Tax Invoice</h2>
+                  <span id="invoice-status-badge" class="px-2.5 py-0.5 rounded-full bg-surface-container-low text-tertiary text-[11px] sm:text-label-sm font-label-sm">Empty Draft</span>
+                  <span id="gst-mode-badge" class="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-primary-container text-[11px] sm:text-label-sm font-label-sm">CGST + SGST (Intra-State)</span>
                 </div>
-                <p id="supplier-subtitle" class="font-body-sm text-body-sm text-tertiary mt-1">
+                <p id="supplier-subtitle" class="font-body-sm text-[12px] sm:text-body-sm text-tertiary mt-1">
                   AquaPure Chemicals • Industrial Area, Faridabad, Haryana • GSTIN: 06AABCA1234F1Z5
                 </p>
               </div>
-              <div class="sm:text-right shrink-0">
-                <div id="invoice-number" class="font-title-md text-title-md font-semibold text-on-surface">#INV-2026-001</div>
-                <div id="invoice-date" class="font-label-sm text-label-sm text-tertiary mt-0.5">Date: —</div>
+              <div class="flex items-center justify-between sm:block sm:text-right shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-surface-container-low">
+                <div id="invoice-number" class="font-title-md text-[15px] sm:text-title-md font-semibold text-on-surface">#INV-2026-001</div>
+                <div id="invoice-date" class="font-label-sm text-[12px] sm:text-label-sm text-tertiary sm:mt-0.5">Date: —</div>
               </div>
             </div>
 
             <!-- Billed To Details Strip -->
-            <div id="party-card" class="bg-surface-container-low rounded-xl p-5 mb-space-lg flex flex-col sm:flex-row justify-between gap-4 transition-colors">
+            <div id="party-card" class="bg-surface-container-low rounded-xl p-4 sm:p-5 mb-5 sm:mb-space-lg flex flex-col sm:flex-row justify-between gap-3 sm:gap-4 transition-colors">
               <div>
-                <span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider block">Billed Consignee</span>
-                <div id="party-name" class="font-title-md text-title-md text-on-surface font-semibold mt-1">No party selected yet</div>
-                <div id="party-address" class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Speak or select a B2B buyer (e.g. Sharma RO Plant, Apex Utilities Noida)</div>
+                <span class="font-label-sm text-[11px] sm:text-label-sm text-tertiary uppercase tracking-wider block">Billed Consignee</span>
+                <div id="party-name" class="font-title-md text-[16px] sm:text-title-md text-on-surface font-semibold mt-1">No party selected yet</div>
+                <div id="party-address" class="font-body-sm text-[12px] sm:text-body-sm text-on-surface-variant mt-0.5">Speak or select a B2B buyer (e.g. Sharma RO Plant, Apex Utilities Noida)</div>
               </div>
-              <div class="sm:text-right shrink-0">
-                <span class="font-label-sm text-label-sm text-tertiary uppercase tracking-wider block">Tax Identifiers</span>
-                <div class="font-label-md text-label-md font-medium text-on-surface mt-1">
+              <div class="sm:text-right shrink-0 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-outline-variant/40">
+                <span class="font-label-sm text-[11px] sm:text-label-sm text-tertiary uppercase tracking-wider block">Tax Identifiers</span>
+                <div class="font-label-md text-[13px] sm:text-label-md font-medium text-on-surface mt-1">
                   GSTIN: <span id="party-gstin" class="font-mono text-primary font-semibold">—</span>
                 </div>
-                <div id="party-state" class="font-body-sm text-body-sm text-tertiary mt-0.5">State Code: —</div>
+                <div id="party-state" class="font-body-sm text-[12px] sm:text-body-sm text-tertiary mt-0.5">State Code: —</div>
               </div>
             </div>
 
             <!-- Chemical Ledger Table -->
-            <div class="overflow-x-auto mb-space-lg">
-              <table class="w-full text-left border-collapse">
+            <div class="sm:hidden flex items-center justify-between text-[11px] text-tertiary mb-1.5 px-0.5">
+              <span>Invoice Line Items</span>
+              <span class="inline-flex items-center gap-0.5 font-medium text-primary/80">
+                <span>Swipe table</span>
+                <span class="material-symbols-outlined text-[13px]">east</span>
+              </span>
+            </div>
+            <div class="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 mb-5 sm:mb-space-lg">
+              <table class="w-full min-w-[580px] text-left border-collapse">
                 <thead>
                   <tr class="bg-surface-container-low/60 text-tertiary font-label-sm text-label-sm uppercase tracking-wider">
                     <th class="py-3.5 px-4 rounded-l-lg">Item Description</th>
@@ -487,12 +507,12 @@
               <span class="material-symbols-outlined text-[16px]">warning</span>
               <span id="export-guard-hint-text">Rate required before PDF export</span>
             </span>
-            <div class="flex flex-wrap items-center justify-end gap-3 w-full">
-              <button id="download-invoice-btn" type="button" class="interactive-btn px-5 py-2.5 rounded-lg bg-inverse-surface hover:bg-on-surface text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center justify-center gap-2">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 w-full">
+              <button id="download-invoice-btn" type="button" class="interactive-btn w-full sm:w-auto px-5 py-2.5 rounded-lg bg-inverse-surface hover:bg-on-surface text-on-primary font-label-md text-label-md font-semibold shadow-sm flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
                 <span>Download Invoice PDF</span>
               </button>
-              <button id="share-whatsapp-btn" type="button" class="interactive-btn px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-md text-label-md font-semibold shadow-sm flex items-center justify-center gap-2">
+              <button id="share-whatsapp-btn" type="button" class="interactive-btn w-full sm:w-auto px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-md text-label-md font-semibold shadow-sm flex items-center justify-center gap-2">
                 <span class="material-symbols-outlined text-[18px]">share</span>
                 <span>Share on WhatsApp</span>
               </button>
@@ -501,15 +521,15 @@
         </div>
 
         <!-- RIGHT CARD (lg:col-span-5) -> Dispatch Stickers -->
-        <div id="stickers-card" class="interactive-card card-processing-shimmer lg:col-span-5 bg-surface-container-lowest rounded-2xl shadow-sm p-6 md:p-10 flex flex-col justify-between border border-outline-variant/40">
+        <div id="stickers-card" class="interactive-card card-processing-shimmer lg:col-span-5 bg-surface-container-lowest rounded-2xl shadow-sm p-4 sm:p-6 md:p-10 flex flex-col justify-between border border-outline-variant/40">
           <div>
             <!-- Sticker Section Header -->
-            <div class="flex items-center justify-between pb-space-md gap-3">
+            <div class="flex items-center justify-between pb-4 sm:pb-space-md gap-3">
               <div>
-                <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Dispatch Stickers</h2>
-                <p class="font-body-sm text-body-sm text-tertiary mt-0.5">Industrial Box &amp; Drum Labels</p>
+                <h2 class="font-headline-lg text-[20px] sm:text-headline-lg text-on-surface tracking-tight">Dispatch Stickers</h2>
+                <p class="font-body-sm text-[12px] sm:text-body-sm text-tertiary mt-0.5">Industrial Box &amp; Drum Labels</p>
               </div>
-              <span id="sticker-count-badge" class="px-3 py-1 rounded-full bg-surface-container-high text-on-primary-container font-label-sm text-label-sm font-semibold shrink-0">0 Labels Ready</span>
+              <span id="sticker-count-badge" class="px-2.5 sm:px-3 py-1 rounded-full bg-surface-container-high text-on-primary-container font-label-sm text-[11px] sm:text-label-sm font-semibold shrink-0">0 Labels Ready</span>
             </div>
 
             <!-- Interactive Sticker Switcher Bar -->

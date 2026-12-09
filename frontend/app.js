@@ -338,10 +338,14 @@
     splashLogoBadge: document.getElementById("splash-logo-badge"),
     headerLogoIcon: document.getElementById("header-logo-icon"),
 
-    enginePill: document.getElementById("engine-status-pill"),
+    enginePill: document.getElementById("engine-status-pill-desktop"),
     enginePing: document.getElementById("engine-status-ping"),
     engineDot: document.getElementById("engine-status-dot"),
     engineText: document.getElementById("engine-status-text"),
+    enginePillMobile: document.getElementById("engine-status-pill"),
+    enginePingMobile: document.getElementById("engine-status-ping-m"),
+    engineDotMobile: document.getElementById("engine-status-dot-m"),
+    engineTextMobile: document.getElementById("engine-status-text-m"),
 
     trySampleBtn: document.getElementById("try-sample-btn"),
     trySampleLabel: document.getElementById("try-sample-label"),
@@ -534,22 +538,69 @@
     state.keyConfigured = Boolean(keyConfigured);
     const useGreen = runtimeMode ? runtimeMode === "gemini" : state.keyConfigured;
 
+    const desktopText = useGreen
+      ? "Gemini AI Active"
+      : state.keyConfigured
+      ? "Local Hinglish Mode (Fallback)"
+      : "Local Hinglish Mode (Key not set)";
+    const mobileText = useGreen
+      ? "Gemini AI"
+      : state.keyConfigured
+      ? "Local Fallback"
+      : "Local Mode";
+
     if (useGreen) {
-      el.enginePill.className =
-        "inline-flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-label-sm font-label-sm transition-colors";
-      el.enginePing.className =
-        "animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75";
-      el.engineDot.className = "relative inline-flex rounded-full h-2 w-2 bg-primary";
-      el.engineText.textContent = "Gemini AI Active";
+      if (el.enginePill) {
+        el.enginePill.className =
+          "hidden md:inline-flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-label-sm font-label-sm transition-colors";
+      }
+      if (el.enginePing) {
+        el.enginePing.className =
+          "animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75";
+      }
+      if (el.engineDot) {
+        el.engineDot.className = "relative inline-flex rounded-full h-2 w-2 bg-primary";
+      }
+      if (el.engineText) el.engineText.textContent = desktopText;
+
+      if (el.enginePillMobile) {
+        el.enginePillMobile.className =
+          "inline-flex md:hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11px] font-label-sm font-semibold transition-colors max-w-[56%] truncate";
+      }
+      if (el.enginePingMobile) {
+        el.enginePingMobile.className =
+          "animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75";
+      }
+      if (el.engineDotMobile) {
+        el.engineDotMobile.className = "relative inline-flex rounded-full h-2 w-2 bg-primary";
+      }
+      if (el.engineTextMobile) el.engineTextMobile.textContent = mobileText;
     } else {
-      el.enginePill.className =
-        "inline-flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-label-sm font-label-sm transition-colors";
-      el.enginePing.className =
-        "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
-      el.engineDot.className = "relative inline-flex rounded-full h-2 w-2 bg-amber-500";
-      el.engineText.textContent = state.keyConfigured
-        ? "Local Hinglish Mode (Fallback)"
-        : "Local Hinglish Mode (Key not set)";
+      if (el.enginePill) {
+        el.enginePill.className =
+          "hidden md:inline-flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-label-sm font-label-sm transition-colors";
+      }
+      if (el.enginePing) {
+        el.enginePing.className =
+          "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
+      }
+      if (el.engineDot) {
+        el.engineDot.className = "relative inline-flex rounded-full h-2 w-2 bg-amber-500";
+      }
+      if (el.engineText) el.engineText.textContent = desktopText;
+
+      if (el.enginePillMobile) {
+        el.enginePillMobile.className =
+          "inline-flex md:hidden items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-label-sm font-semibold transition-colors max-w-[56%] truncate";
+      }
+      if (el.enginePingMobile) {
+        el.enginePingMobile.className =
+          "animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75";
+      }
+      if (el.engineDotMobile) {
+        el.engineDotMobile.className = "relative inline-flex rounded-full h-2 w-2 bg-amber-500";
+      }
+      if (el.engineTextMobile) el.engineTextMobile.textContent = mobileText;
     }
   }
 
